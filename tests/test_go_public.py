@@ -113,7 +113,10 @@ class Export(unittest.TestCase):
         with tarfile.open(fileobj=buf, mode="w", format=tarfile.USTAR_FORMAT) as tar:
             for name, body in ((".private-scenes", b"study\n"), ("assets/keyart/study/1.png", b"art"),
                                ("assets/keyart/study.hand.json", b"{}"), ("scenes/study/brief.json", b"{}"),
+                               ("assets/publish/study.json", b"{}"), ("assets/reference/approved/study/index.json", b"{}"),
+                               ("assets/thumbnails/study.json", b"{}"),
                                ("docs/asset-ledger.csv", b'path,notes\nassets/keyart/study/1.png,"private\nnote"\n'
+                                                         b'out/plates/study/fire/* (derived, gitignored),clips\n'
                                                          b'assets/keyart/study-two/1.png,keep\n'),
                                ("docs/a.txt", b"hello\n"), ("README.md", readme)):
                 info = tarfile.TarInfo(name)
@@ -135,6 +138,22 @@ class Export(unittest.TestCase):
                              b"path,notes\nassets/keyart/study-two/1.png,keep\n")
         self.assertEqual((files, stubs, scrubbed, execs), (3, [], 0, []))
         proc.wait.assert_called_once()
+
+    def test_a_file_named_for_a_study_anywhere_stops_the_snapshot(self):
+        for name in ("out/study/x.png", "assets/new-place/study.json", "src/library/study.js"):
+            self.assertTrue(G.study_path(name, {"study"}), name)
+        for name in ("assets/keyart/study-two/1.png", "docs/studying.md", "tools/a_study.py"):
+            self.assertFalse(G.study_path(name, {"study"}), name)
+
+    def test_a_studys_name_inside_a_file_stops_the_snapshot(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            (Path(tmp) / "docs").mkdir()
+            (Path(tmp) / "docs" / "a.md").write_text("made for the study\n", encoding="utf-8")
+            (Path(tmp) / "docs" / "b.md").write_text("studying the light\n", encoding="utf-8")
+            (Path(tmp) / "docs" / "c.bin").write_bytes(b"\0path out/plates/longstudy/x")
+            problems = G.check(Path(tmp), [], [], {"study", "longstudy"})
+        self.assertEqual(problems, ["docs/a.md:1  a private study's name (.private-scenes)",
+                                    "docs/c.bin: a private term or this PC's user folder inside the file"])
 
     def test_readme_note(self):
         note = G.PUBLIC_NOTE.encode()

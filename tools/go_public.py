@@ -112,8 +112,27 @@ def private(name, drops):
     return name.startswith(PRIVATE_DIRS) or any(name == d.rstrip("/") or name.startswith(d.rstrip("/") + "/") for d in drops)
 
 
+STUDY_PATHS = ("scenes/{s}/", "assets/keyart/{s}/", "assets/keyart/{s}.", "assets/reference/approved/{s}/",
+               "assets/thumbnails/{s}.", "assets/publish/{s}.")
+
+
 def study_asset(name, studies):
-    return any(name.startswith((f"scenes/{s}/", f"assets/keyart/{s}/", f"assets/keyart/{s}.")) for s in studies)
+    """A private study's own file: its scene, key art and masks, and what an approved sample of it would add (the
+    approved references, the thumbnail and publish specs; security review 2026-12-16)."""
+    return any(name.startswith(tuple(p.format(s=s) for p in STUDY_PATHS)) for s in studies)
+
+
+def study_path(name, studies):
+    """A path with a folder or file named for a private study anywhere. The public ledger drops such rows (a derived
+    one like out/plates/<s>/fire/* too); check() stops on such a file, since a place STUDY_PATHS doesn't list yet, or a
+    study named like shared code, is for a person to decide, never dropped unseen."""
+    return any(p == s or p.startswith(s + ".") for p in name.split("/") for s in studies)
+
+
+def private_studies(branch="main"):
+    """The private studies listed in .private-scenes on the branch."""
+    r = subprocess.run(["git", "show", f"{branch}:.private-scenes"], cwd=ROOT, capture_output=True)
+    return set(r.stdout.decode("utf-8").split()) if r.returncode == 0 else set()
 
 
 def public_ledger(data, studies):
@@ -123,7 +142,7 @@ def public_ledger(data, studies):
     kept = io.StringIO()
     start = 0
     for row in reader:
-        if not row or not study_asset(row[0], studies):
+        if not row or not study_path(row[0], studies):
             kept.writelines(lines[start:reader.line_num])
         start = reader.line_num
     return kept.getvalue().encode("utf-8")
@@ -296,20 +315,24 @@ def binary_problems(path, data, terms):
     return out
 
 
-def check(dest, terms, drops):
-    """What would leak: secret_scan's checks on every file, a private path, a whole message, his words in a row, a
-    private term or GPS position inside a binary, a missing stub."""
+def check(dest, terms, drops, studies=()):
+    """What would leak: secret_scan's checks on every file, a private path, a file named for a private study or a study's
+    name inside one, a whole message, his words in a row, a private term or GPS position inside a binary, a missing stub."""
     problems = []
-    rules = S.checks(terms, cwd=ROOT)
+    rules = S.checks(terms, cwd=ROOT) + [("a private study's name (.private-scenes)", re.compile(S.EDGE.format(re.escape(s)), re.I))
+                                         for s in sorted(studies)]
     runs = his_runs()
     for f in sorted(x for x in dest.rglob("*") if x.is_file() and ".git" not in x.relative_to(dest).parts):
         rel = f.relative_to(dest).as_posix()
         if private(rel, drops):
             problems.append(f"{rel}: a private path")
             continue
+        if study_path(rel, studies):
+            problems.append(f"{rel}: named for a private study (.private-scenes): leave it out in STUDY_PATHS, or rename it")
+            continue
         data = f.read_bytes()
         if S.binary(data):
-            problems += [f"{rel}: {k}" for k in binary_problems(f, data, terms)]
+            problems += [f"{rel}: {k}" for k in binary_problems(f, data, list(terms) + sorted(studies))]
             continue
         text = data.decode("utf-8", "replace")
         if rel in PRIVATE_FILES:
@@ -405,7 +428,7 @@ def main():
     if scrubbed:
         print(f"! replaced {scrubbed} private term(s) in the copy: tools/secret_scan.py --tracked shows where they are "
               "in this repo; take them out here too", flush=True)
-    problems = check(dest, terms, a.drop)
+    problems = check(dest, terms, a.drop, private_studies(a.branch))
     if problems:
         print("NOT READY: the copy would publish:\n  " + "\n  ".join(problems[:40]))
         print(f"Nothing was committed in {dest}; fix these here, commit, and run again.")

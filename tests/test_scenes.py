@@ -35,9 +35,10 @@ IMPORTS_SCENE = re.compile(r"""from\s+['"]\.\./([\w.-]+)/scene\.js['"]""")
 class StudioRules(unittest.TestCase):
     def test_lessons_reachable_by_stage(self):
         path = ROOT / ".agents" / "skills" / "new-video" / "references" / "lessons.md"
-        if not path.exists():
-            self.skipTest("Private lesson history is omitted from the public snapshot")
-        index, table = path.read_text(encoding="utf-8").split("| id | date |", 1)
+        text = path.read_text(encoding="utf-8") if path.exists() else ""
+        if "| id | date |" not in text:
+            self.skipTest("Private lesson history is omitted from the public snapshot (a stub there)")
+        index, table = text.split("| id | date |", 1)
         rows = re.findall(r"^\| (L\d+) \|", table, re.M)
         self.assertTrue(rows)
         self.assertEqual(len(rows), len(set(rows)), "Duplicate lesson ID")
