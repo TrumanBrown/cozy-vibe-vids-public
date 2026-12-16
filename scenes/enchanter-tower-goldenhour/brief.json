@@ -31,8 +31,12 @@
   ],
   "weather_why": "his answer before the key art",
   "composition": "a small, intimate room framed close: the back wall with the huge window is only a few steps from the camera, so the floor shows only as a thin strip along the bottom of the frame, no more than a sixth of its height; the window fills the middle third of the frame from near the floor to near the ceiling, so the lake, the mountains and the sky take up a big part of the picture; the enchanting table stands just in front of the window, large and clearly readable, its top in the lower middle of the frame; the aquarium at the left and the fireplace with the fox at the right fill the sides; every part of the frame holds detail, with no large empty areas",
-  "status": "plate",
+  "status": "approved",
   "hero": "assets/keyart/enchanter-tower-goldenhour/hero_gpt-image-2-5-sunburst_20261122-110936_4.png",
   "hero_note": "Truman's pick 2026-11-22: round 2 candidate 4, as it is. Round 2 was framed closer after his note on round 1 (too much empty floor; more detail or more of the view wanted); round 1 is in assets/keyart/enchanter-tower-goldenhour/round1/",
-  "keyart_note": "one fox asleep on the red cushion, curled up with its white-tipped tail wrapped round its front (one fox: the white tail tip is not a second face)"
+  "keyart_note": "one fox asleep on the red cushion, curled up with its white-tipped tail wrapped round its front (one fox: the white tail tip is not a second face)",
+  "publish": {
+    "recording_note": false,
+    "_why": "Truman 2026-11-24, before the 10 hours: the description doesn't need to say the fire is a recording; give him the normal one and he edits as needed (finish_video adds no recording line; the upload notes point at the line about recordings)"
+  }
 }

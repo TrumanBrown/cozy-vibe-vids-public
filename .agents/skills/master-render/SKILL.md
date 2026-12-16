@@ -200,7 +200,7 @@ Run long renders in the background and poll the output or `render.json`; Electro
 ```
 
 - **Contents:**
-  - `README.md`: steps 2–5 below, filled in for this video.
+  - `README.md`: steps 2–5 below, filled in for this video. `README.html` is the same as a page.
   - The video: a hard link to the master, so no extra disk space.
   - `thumbnail.jpg`: the suggested one, plus `_1280.jpg`.
   - `thumbnail-options/`: **every** variant, `preview.png` and `feed_compare.png`. The user always wants alternatives to choose from, so every video gets several thumbnail concepts, not just the pick.
@@ -306,9 +306,9 @@ Text items can stack lines (`\n`), align left or right, use `rules` (lines eithe
 - **Chosen for Treetop (2026-10-16): `place-card-cat`.** Use it as the template for a Minecraft look's main thumbnail. From the top down, largest to smallest:
   1. the place name in amber between rules;
   2. the warm music `badge`;
-  3. one small dark `chip` naming the weather ("🌧 rain & distant thunder", one size smaller than the badge; the user asked for the rain chip to stay small);
+  3. one small dark `chip` naming the weather ("rain & distant thunder", one size smaller than the badge; the user asked for the rain chip to stay small; no symbols in the tags since 2026-10-26, L158);
   4. the pet in a pixel-bordered corner close-up, kept clear of the duration badge.
-- **Every Minecraft-look thumbnail says it's calm Minecraft music** (user 2026-10-16). Use the warm `badge` "♫ calm minecraft music": a solid tag that no competitor uses, readable at phone size. Other looks name their own music in their own style (ramen: "lofi & rain").
+- **Every Minecraft-look thumbnail says it's calm Minecraft music** (user 2026-10-16). Use the warm `badge` "calm minecraft music" (no note symbol since L158): a solid tag that no competitor uses, readable at phone size. Other looks name their own music in their own style (ramen: "lofi & rain").
   - Only on thumbnails of the music version (`master_music.mp4`).
   - "Minecraft" is always the secondary line, in our own font. Never the biggest text, never logo-style lettering, never "MINECRAFT" on its own (Mojang usage guidelines).
 - **Ways to stand out, judged in the feed sheet:**
@@ -320,6 +320,14 @@ Text items can stack lines (`\n`), align left or right, use `rules` (lines eithe
     - A hero prop, such as the hanging lantern at zoom 2.7 against the rain.
   - **Frames** that change the thumbnail's outline in the feed: the cream polaroid mat stands out most, then letterbox bars.
   - **Contrast** against the niche's dark scenes: our lightning-lit violet sky is the brightest thing in the feed.
+- **The whole picture with few words** (user 2026-11-24, L250: more options, some showing the full scene with less text, none of it over the pretty parts like the window; simpler ones, new themes). finish_video drafts these after the close-up on every look not painted by hand (looks with their own fonts too since the Skyrim house, 2026-12-16), in the channel's pixel letters:
+  - `room-name`: the name and the music tag low on the floor over a soft shade;
+  - `room-quiet`: one small row of tags, nothing else;
+  - `room-letterbox`: black bars hold every word;
+  - `window-view`: closer on the window, only 4K and 10 HR (what stands in front of a window is usually the scene's heart, and the regions don't mark it);
+  - on Minecraft looks, `room-now-playing` (the game's green "Now Playing" line a jukebox shows) and `room-tooltip` (an item tooltip: the name in aqua, the music in gray, the game's dark box with its purple ring).
+
+  The words go only where they cover none of the regions' glass, water, clouds, sky, fire, pet or steam, nor the duration stamp, and a concept with no clear spot is dropped. 4K and 10 HR sit small in the top left corner, or the top right when the view reaches the left. He liked all six on the Enchanter's Tower and picked `room-now-playing`. A scene's visitor at its best moment makes a good frame for them (the happy ghast hovering in the window, frame 38695): set it by hand in the spec.
 - **Truth:** every claim on the thumbnail must be true of the video, such as the strike distance from the timeline (`thunder.distance_m`) or "minecraft music" only with the music version. Use no Mojang logo or logo-style lettering.
 - **Font (Minecraft and pixel looks):** the channel's own pixel font, `tools/pixelfont.py`, drawn in code, with icons (⚡ ♫ ▶ 📍 🐱) and progress-bar pieces. Titles are white or amber with a 1-font-pixel dark drop shadow and a soft dark glow. Other looks use their own fonts (above).
   - Kicker, badge and label lines are bold, because 1-px strokes disappear on phones. Bold keeps 1-px gaps open; before 2026-10-16 it filled them, and m/w/k/x read as blobs.

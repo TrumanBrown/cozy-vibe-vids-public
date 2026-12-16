@@ -8,6 +8,10 @@ Custom agents: **Video Studio** ([.github/agents/video-studio.agent.md](.github/
 
 Ideas for later that need new code first (critter town: our own creatures and kids walking a top-down pixel village): [docs/IDEAS.md](docs/IDEAS.md).
 
+## Before choosing a video approach
+
+Read the [lesson index](.agents/skills/new-video/references/lessons.md) and the full rows for the current stage before starting it, including manual work and local samples. Start with L60 and L251. Look at a finished frame from an approved video in the same style before writing a brief. For Minecraft, compare the lake in Enchanter's Tower and the materials in Spruce Clock Cabin. Use key art for the scene. The old all-geometry experiments failed this comparison twice. Animate the moving parts separately. If the requested motion needs a different approach, explain the tradeoff first.
+
 ## Non-negotiables
 
 - **Provenance is logged.** Every external or AI-generated asset used in a video goes in [docs/asset-ledger.csv](docs/asset-ledger.csv) *before* use (source, model/author, license, date). Third-party assets must be CC0 unless the user approves otherwise; SIL Open Font License fonts for title text are approved (user 2026-10-20, [config/fonts.json](config/fonts.json)). User-supplied music is logged too.

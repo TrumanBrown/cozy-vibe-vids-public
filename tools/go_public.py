@@ -30,7 +30,9 @@ commit instead, when something already published has to go (only with Truman's O
 make this repo public, and never push its branches to the public one.
 """
 import argparse
+import csv
 import datetime as dt
+import io
 import json
 import os
 import pathlib
@@ -110,6 +112,23 @@ def private(name, drops):
     return name.startswith(PRIVATE_DIRS) or any(name == d.rstrip("/") or name.startswith(d.rstrip("/") + "/") for d in drops)
 
 
+def study_asset(name, studies):
+    return any(name.startswith((f"scenes/{s}/", f"assets/keyart/{s}/", f"assets/keyart/{s}.")) for s in studies)
+
+
+def public_ledger(data, studies):
+    # Preserve the original bytes of retained rows, including quoted line breaks.
+    lines = data.decode("utf-8").splitlines(keepends=True)
+    reader = csv.reader(lines, strict=True)
+    kept = io.StringIO()
+    start = 0
+    for row in reader:
+        if not row or not study_asset(row[0], studies):
+            kept.writelines(lines[start:reader.line_num])
+        start = reader.line_num
+    return kept.getvalue().encode("utf-8")
+
+
 def clear(dest):
     """Everything in dest but .git: the snapshot replaces the whole tree, deletions included."""
     def onerror(func, p, _):
@@ -175,12 +194,19 @@ def export(dest, branch, drops, rules, own=None):
     files, stubs, scrubbed, execs = 0, [], 0, []
     own_rx = re.compile(rb"(?i)(?<![\w.-])" + re.escape(own.encode()) + rb"(?![\w-])") \
         if own and own.lower() != PUBLIC_REPO.lower() else None
+    # Git archives in tree order, so the private list precedes assets, docs and scenes.
+    studies = set()
     p = subprocess.Popen(["git", "archive", "--format=tar", branch], cwd=ROOT, stdout=subprocess.PIPE)
     with tarfile.open(fileobj=p.stdout, mode="r|") as tar:
         for m in tar:
-            if not m.isfile() or private(m.name, drops):
+            if m.name == ".private-scenes" and m.isfile():
+                studies.update(tar.extractfile(m).read().decode("utf-8").split())
+                continue
+            if not m.isfile() or private(m.name, drops) or study_asset(m.name, studies):
                 continue
             data = tar.extractfile(m).read()
+            if studies and m.name == "docs/asset-ledger.csv":
+                data = public_ledger(data, studies)
             out = dest / m.name
             out.parent.mkdir(parents=True, exist_ok=True)
             if m.name in PRIVATE_FILES:

@@ -32,6 +32,19 @@ UPDATE = os.environ.get("UPDATE_GOLDENS") == "1"
 IMPORTS_SCENE = re.compile(r"""from\s+['"]\.\./([\w.-]+)/scene\.js['"]""")
 
 
+class StudioRules(unittest.TestCase):
+    def test_lessons_reachable_by_stage(self):
+        path = ROOT / ".agents" / "skills" / "new-video" / "references" / "lessons.md"
+        if not path.exists():
+            self.skipTest("Private lesson history is omitted from the public snapshot")
+        index, table = path.read_text(encoding="utf-8").split("| id | date |", 1)
+        rows = re.findall(r"^\| (L\d+) \|", table, re.M)
+        self.assertTrue(rows)
+        self.assertEqual(len(rows), len(set(rows)), "Duplicate lesson ID")
+        self.assertSetEqual(set(rows), set(re.findall(r"\bL\d+\b", index)),
+                            "Update the stage index when adding a lesson")
+
+
 def scene_inputs(name, plate):
     """Hash of what a scene's timeline is made from besides the code. Line endings are normalized, so a checkout
     with CRLF (Windows) and one with LF (WSL) agree."""
@@ -82,6 +95,8 @@ class RenderCode(unittest.TestCase):
         for name, s in self.js["scenes"].items():
             with self.subTest(scene=name):
                 self.assertIsNone(s["error"], s["error"])
+                if name not in {"treetop", "loft", "lakeside"}:
+                    self.assertTrue(s["plate"], "L60: use key art and animate the moving parts separately")
 
     def test_dynamic_imports_resolve(self):
         self.assertGreater(len(self.js["dynamic"]), 15, "the dynamic-import scan found almost nothing")

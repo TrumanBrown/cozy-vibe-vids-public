@@ -31,8 +31,21 @@ class Dragon(unittest.TestCase):
             cls.js = json.loads(out.read_text(encoding="utf-8"))
 
     def test_nothing_reaches_past_its_box(self):
-        worst = max(f["reach"] for f in self.js["frames"])
-        self.assertLess(worst, 0.97, f"a part reaches {worst:.2f} of the drawing box: it would be cut straight")
+        for name in ("frames", "turned"):
+            worst = max(f["reach"] for f in self.js[name])
+            self.assertLess(worst, 0.97, f"{name}: a part reaches {worst:.2f} of the drawing box: it would be cut straight")
+
+    def test_turned_three_quarters_its_wings_spread_across(self):
+        # side-on (yaw 0) its gliding wings stood one over the other and it read as a bird; turned, they spread sideways
+        def spread(f):
+            xs = [p[0] for p in f["near"] + f["far"]]
+            return (max(xs) - min(xs)) / 110
+        glides = [f for f in self.js["turned"] if f["flap"] < 0.1]
+        self.assertTrue(glides)
+        self.assertGreater(min(spread(f) for f in glides), 0.45)
+        # and it beats every few seconds in a short pass
+        beating = sum(1 for f in self.js["turned"] if f["flap"] > 0.5) / len(self.js["turned"])
+        self.assertGreater(beating, 0.35)
 
     def test_it_glides_and_beats_in_bouts(self):
         fl = [f["flap"] for f in self.js["frames"]]
@@ -59,6 +72,15 @@ class Dragon(unittest.TestCase):
             self.assertLess(e["t"] % 1200, 120, "early in the loop: the opening shows it")
             self.assertTrue(30 <= e["dur"] <= 40 and 140 <= e["span"] <= 175)
             self.assertEqual(sorted([e["x0"], e["x1"]]), [-0.08, 1.08])
+
+    def test_a_way_through_window_panes_stays_in_them(self):
+        # the Skyrim house's top panes (y 264 to 387 at 4K): the default arc of up to 0.04 carried it behind the top beam
+        ev = self.js["window"]
+        self.assertTrue(ev)
+        for e in ev:
+            self.assertTrue(0 <= e["arc"] <= 0.008, e)
+            top = (e["y0"] + e["y1"]) / 2 - e["arc"]
+            self.assertGreaterEqual(top * 2160, 264 + 25, f"its way rises to y {top * 2160:.0f}: behind the window's top beam")
 
 
 if __name__ == "__main__":

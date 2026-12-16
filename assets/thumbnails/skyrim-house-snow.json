@@ -1,0 +1,543 @@
+{
+ "_note": "Made by tools/finish_video.py on 2026-12-16. Frame 36990: the fullest second of the window's busiest minute (0:00 into the window). First and suggested: pixel-dog, the channel's pixel concept Truman picked on both published videos (a big sleeping dog with the place name and the music tag). Then the whole picture with few words in pixel letters, kept off the view, the fire and the pet (room-*, window-view; Truman 2026-11-24, L250), concepts in the look's fonts (cinzel, im-fell-english, cormorant-garamond) and motifs, and more pixel options last. Every one says 4K and the length. Text colors and shades were chosen against what's behind each line (lessons L65). Edit freely: the tool never overwrites this spec.",
+ "_finish": {
+  "suggested": "pixel-dog",
+  "test_and_compare": [
+   "pixel-dog",
+   "room-name",
+   "window-view"
+  ],
+  "_test_and_compare_why": "window-view in for carved-runestone (2026-12-16): the board covers the left of the window and its small line is hard to read at phone size, as on the Sleeping Hound Inn; the trio is now the mix he picked from on the Enchanter's Tower (a close-up, the whole room, closer on the window)",
+  "frame": 36990,
+  "hero": "sleeping_dog",
+  "measured": [
+   "pixel-dog: behind 'Snowhearth' brightness 0.07 (80th percentile 0.09), hue 27",
+   "room-name: behind 'Snowhearth / calm skyrim music & snow' brightness 0.14 (80th percentile 0.19), hue 26, shaded",
+   "carved-runestone: 'a carved runestone with the place name' as a wood card on the left",
+   "dog-note: behind \"shh, the dog's asleep\" brightness 0.09 (80th percentile 0.12), hue 28",
+   "place-name: behind 'Snowhearth' brightness 0.12 (80th percentile 0.15), hue 26, shaded",
+   "pixel-place-card: behind 'Snowhearth' brightness 0.11 (80th percentile 0.14), hue 17",
+   "pixel-pot: behind 'Snowhearth' brightness 0.12 (80th percentile 0.18), hue 30"
+  ]
+ },
+ "scene": "scenes/skyrim-house-snow",
+ "out": "out/skyrim-house-snow/thumbnails",
+ "badges": [
+  {
+   "x": 0.04,
+   "y": 0.085,
+   "px": 21,
+   "gap": 3,
+   "items": [
+    {
+     "text": "4K",
+     "style": "chip"
+    },
+    {
+     "text": "10 HR",
+     "style": "chip"
+    }
+   ]
+  }
+ ],
+ "variants": [
+  {
+   "name": "pixel-dog",
+   "frame": 36990,
+   "zoom": 2.967,
+   "center": [
+    0.3568,
+    0.6314
+   ],
+   "text": [
+    {
+     "text": "Snowhearth",
+     "px": 30,
+     "y": 0.27,
+     "style": "amber",
+     "x": 0.95,
+     "align": "right"
+    },
+    {
+     "text": "calm skyrim music & snow",
+     "px": 12,
+     "y": 0.38,
+     "style": "badge",
+     "x": 0.95,
+     "align": "right"
+    }
+   ]
+  },
+  {
+   "name": "room-name",
+   "frame": 36990,
+   "zoom": 1.0,
+   "center": [
+    0.5,
+    0.5
+   ],
+   "badges": [
+    {
+     "x": 0.025,
+     "y": 0.035,
+     "px": 12,
+     "gap": 3,
+     "items": [
+      {
+       "text": "4K",
+       "style": "chip"
+      },
+      {
+       "text": "10 HR",
+       "style": "chip"
+      }
+     ]
+    }
+   ],
+   "text": [
+    {
+     "text": "Snowhearth",
+     "px": 21,
+     "y": 0.86,
+     "style": "amber",
+     "x": 0.5
+    },
+    {
+     "text": "calm skyrim music & snow",
+     "px": 12,
+     "y": 0.945,
+     "style": "badge",
+     "x": 0.5
+    }
+   ],
+   "scrims": [
+    {
+     "x": 0.5,
+     "y": 0.906,
+     "rx": 0.306,
+     "ry": 0.14,
+     "alpha": 0.4
+    }
+   ]
+  },
+  {
+   "name": "window-view",
+   "frame": 36990,
+   "zoom": 1.396,
+   "center": [
+    0.4841,
+    0.4701
+   ],
+   "badges": [
+    {
+     "x": 0.7328,
+     "y": 0.05,
+     "px": 15,
+     "gap": 3,
+     "items": [
+      {
+       "text": "4K",
+       "style": "chip"
+      },
+      {
+       "text": "10 HR",
+       "style": "chip"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "room-quiet",
+   "frame": 36990,
+   "zoom": 1.0,
+   "center": [
+    0.5,
+    0.5
+   ],
+   "badges": [],
+   "chips": [
+    {
+     "x": 0.03,
+     "y": 0.94,
+     "px": 12,
+     "gap": 3,
+     "items": [
+      {
+       "text": "4K",
+       "style": "chip"
+      },
+      {
+       "text": "10 HR",
+       "style": "chip"
+      },
+      {
+       "text": "calm skyrim music & snow",
+       "style": "chip"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "room-letterbox",
+   "frame": 36990,
+   "zoom": 1.0,
+   "center": [
+    0.5,
+    0.452
+   ],
+   "mat": {
+    "color": "#060508",
+    "margin": [
+     0,
+     0.1,
+     0,
+     0.1
+    ],
+    "edge": 0
+   },
+   "badges": [
+    {
+     "x": 0.025,
+     "y": 0.05,
+     "px": 12,
+     "gap": 3,
+     "items": [
+      {
+       "text": "4K",
+       "style": "chip"
+      },
+      {
+       "text": "10 HR",
+       "style": "chip"
+      }
+     ]
+    }
+   ],
+   "text": [
+    {
+     "text": "calm skyrim music & snow",
+     "px": 12,
+     "x": 0.975,
+     "y": 0.05,
+     "align": "right",
+     "style": "label",
+     "bold": true,
+     "fill": "#ffd88a",
+     "fill2": "#ffd88a"
+    },
+    {
+     "text": "Snowhearth",
+     "px": 15,
+     "x": 0.5,
+     "y": 0.95,
+     "style": "label",
+     "fill": "#f3e6cf",
+     "fill2": "#f3e6cf"
+    }
+   ]
+  },
+  {
+   "name": "carved-runestone",
+   "frame": 36990,
+   "zoom": 1.05,
+   "center": [
+    0.5,
+    0.47
+   ],
+   "badges": [],
+   "cards": [
+    {
+     "x": 0.215,
+     "y": 0.37,
+     "w": 1240,
+     "h": 780,
+     "rotate": -6,
+     "fill": "#6b4428",
+     "fill2": "#4e2f1a",
+     "grain": 0.06,
+     "radius": 22,
+     "shadow": {
+      "alpha": 0.6,
+      "blur": 28,
+      "off": [
+       16,
+       26
+      ]
+     },
+     "lines": [
+      {
+       "text": "snowhearth",
+       "font": "cinzel",
+       "size": 154,
+       "x": 0.5,
+       "y": 0.37,
+       "style": "ink",
+       "fill": "#ffe9c2"
+      },
+      {
+       "text": "calm skyrim music & snow",
+       "font": "cinzel",
+       "size": 73,
+       "x": 0.5,
+       "y": 0.55,
+       "style": "ink",
+       "fill": "#e8cfa2"
+      },
+      {
+       "text": "10 HR",
+       "font": "im-fell-english",
+       "size": 160,
+       "x": 0.09,
+       "y": 0.81,
+       "align": "left",
+       "style": "ink",
+       "fill": "#ffe9c2"
+      },
+      {
+       "text": "4K",
+       "font": "im-fell-english",
+       "size": 110,
+       "x": 0.81,
+       "y": 0.79,
+       "style": "stamp",
+       "rotate": 14,
+       "fill": "#ffcf6b",
+       "box": {
+        "fill": "#000000",
+        "alpha": 0.0,
+        "border": "#ffcf6b",
+        "border_w": 0.09,
+        "radius": 9,
+        "pad": [
+         0.34,
+         0.34
+        ]
+       }
+      }
+     ],
+     "border": "#2e1a0d",
+     "border_w": 12
+    }
+   ]
+  },
+  {
+   "name": "dog-note",
+   "frame": 36990,
+   "zoom": 3.4,
+   "center": [
+    0.292,
+    0.6574
+   ],
+   "badges": [
+    {
+     "x": 0.035,
+     "y": 0.08,
+     "font": "im-fell-english",
+     "size": 190,
+     "gap": 40,
+     "style": "chip",
+     "items": [
+      {
+       "text": "4K"
+      },
+      {
+       "text": "10 HR"
+      }
+     ]
+    }
+   ],
+   "text": [
+    {
+     "text": "shh, the dog's asleep",
+     "font": "cinzel",
+     "size": 230,
+     "x": 0.5,
+     "y": 0.2,
+     "style": "soft"
+    },
+    {
+     "text": "calm orchestral & snow",
+     "font": "im-fell-english",
+     "size": 120,
+     "style": "tag",
+     "x": 0.95,
+     "y": 0.33,
+     "align": "right"
+    }
+   ]
+  },
+  {
+   "name": "polaroid-note",
+   "frame": 36990,
+   "zoom": 1.1,
+   "center": [
+    0.5,
+    0.5
+   ],
+   "mat": {
+    "color": "#f1e8d6",
+    "margin": [
+     0.035,
+     0.06,
+     0.035,
+     0.25
+    ]
+   },
+   "badges": [
+    {
+     "x": 0.06,
+     "y": 0.13,
+     "font": "im-fell-english",
+     "size": 150,
+     "gap": 40,
+     "style": "chip",
+     "items": [
+      {
+       "text": "4K"
+      },
+      {
+       "text": "10 HR"
+      }
+     ]
+    }
+   ],
+   "text": [
+    {
+     "text": "snowhearth, a snowy night",
+     "font": "cinzel",
+     "size": 170,
+     "x": 0.06,
+     "y": 0.83,
+     "align": "left",
+     "style": "ink"
+    },
+    {
+     "text": "calm skyrim music & snow",
+     "font": "cinzel",
+     "size": 110,
+     "x": 0.06,
+     "y": 0.925,
+     "align": "left",
+     "style": "ink",
+     "fill": "#7a5534"
+    }
+   ]
+  },
+  {
+   "name": "place-name",
+   "frame": 36990,
+   "zoom": 1.05,
+   "center": [
+    0.5,
+    0.47
+   ],
+   "badges": [
+    {
+     "x": 0.035,
+     "y": 0.08,
+     "font": "im-fell-english",
+     "size": 190,
+     "gap": 40,
+     "style": "chip",
+     "items": [
+      {
+       "text": "4K"
+      },
+      {
+       "text": "10 HR"
+      }
+     ]
+    }
+   ],
+   "text": [
+    {
+     "text": "Snowhearth",
+     "font": "cinzel",
+     "size": 396,
+     "x": 0.5,
+     "y": 0.34,
+     "style": "soft"
+    },
+    {
+     "text": "calm skyrim music & snow",
+     "font": "im-fell-english",
+     "size": 130,
+     "x": 0.5,
+     "y": 0.495,
+     "style": "tag"
+    }
+   ],
+   "scrims": [
+    {
+     "x": 0.5,
+     "y": 0.34,
+     "rx": 0.4,
+     "ry": 0.127,
+     "alpha": 0.4
+    }
+   ]
+  },
+  {
+   "name": "pixel-place-card",
+   "frame": 36990,
+   "zoom": 1.05,
+   "center": [
+    0.5,
+    0.47
+   ],
+   "text": [
+    {
+     "text": "Snowhearth",
+     "px": 30,
+     "style": "amber",
+     "rules": [
+      5,
+      3
+     ],
+     "y": 0.34
+    },
+    {
+     "text": "calm skyrim music",
+     "px": 18,
+     "y": 0.445,
+     "style": "badge"
+    },
+    {
+     "text": "snow & soft wind",
+     "px": 15,
+     "style": "chip",
+     "y": 0.535
+    }
+   ]
+  },
+  {
+   "name": "pixel-pot",
+   "frame": 36990,
+   "zoom": 3.4,
+   "center": [
+    0.1837,
+    0.4919
+   ],
+   "text": [
+    {
+     "text": "Snowhearth",
+     "px": 30,
+     "y": 0.27,
+     "style": "amber",
+     "x": 0.95,
+     "align": "right"
+    },
+    {
+     "text": "calm skyrim music & snow",
+     "px": 12,
+     "y": 0.38,
+     "style": "badge",
+     "x": 0.95,
+     "align": "right"
+    }
+   ]
+  }
+ ]
+}

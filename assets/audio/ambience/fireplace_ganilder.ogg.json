@@ -1,0 +1,16 @@
+{
+ "title": "Fireplace",
+ "author": "ganilder (Freesound)",
+ "source": "https://freesound.org/people/ganilder/sounds/875072/",
+ "file_url": "https://cdn.freesound.org/previews/875/875072_8215516-hq.ogg",
+ "description": "A wood fire burning in a fireplace, recorded in stereo, 1:24.",
+ "license": "CC0 1.0 Universal",
+ "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+ "attribution": "none (CC0)",
+ "retrieved": "2026-11-24",
+ "sha1": "1fb21678c1cd64f26fe7f966d0803e1f59deb642",
+ "format": "Ogg Vorbis, stereo, 44.1 kHz, 192 kbps, 84.1 s: Freesound's high-quality preview, unchanged (the original WAV needs a login)",
+ "use": "fire_style 'recording': the fire of a scene's bed played from this recording instead of synthesized (tools/cozy/audio/recorded.py RECORDINGS 'fire_rec'); the Enchanter's Tower's fire, Truman's pick 2026-11-24, about 16 dB under the music",
+ "processing": "decoded to 48 kHz (ffmpeg); 1 to 83 s used; played as heard across a room: its close-up low end under 250 Hz and its top from 3 kHz cut (tools/cozy/audio/recorded.py RECORDINGS eq), a narrow image around the scene's fire_pan, more of the room's reverb (tools/cozy/audio/ambience.py); cut into two seamless loops from its two halves, loop points chosen by band-energy similarity, 2 s equal-power crossfades; peaks over 15 dB above its RMS limited; the bed blends the two loops with a slow seeded balance",
+ "chosen_because": "of 21 CC0 fireplace recordings found on Freesound, four were steady enough to loop for 10 hours (3 s loudness within 3 dB, no 0.4 s bump over 9 dB); the audio model heard this one blind as a crackling fire, a real recording, no problems, and against a fire across a quiet room rated it match 9, natural 9, calm 10; it is real stereo and recorded at a healthy level (-25.4 LUFS)"
+}

@@ -74,5 +74,30 @@ class UploadSlug(unittest.TestCase):
                 self.assertEqual(upload_package._load_spec(self.spec(td, slug))[1]["slug"], slug)
 
 
+class ReadmePage(unittest.TestCase):
+    """The upload folder's README.md gets a README.html beside it (his standing rule: a document he reads gets an HTML
+    version too; until 2026-11-24 they were made by hand)."""
+
+    MD = ("# Upload: Enchanter's Tower\n\nMade by `tools/upload_package.py` from `x.json`.\n\n> A note with **bold** & a <tag>.\n\n"
+          "| File | What it's for |\n|---|---|\n| `a.mp4` | the video |\n| `title.txt` | the title |\n\n## In YouTube Studio\n\n"
+          "0. **Once per channel**: x.\n1. **Create → Upload videos**, choose `a.mp4`.\n2. **Details**\n   - Title: y.\n"
+          "   - Show more:\n     - Paid promotion: no.\n     - Tags: none.\n3. **Monetization**: on.\n")
+
+    def test_its_parts_become_html(self):
+        page = upload_package.readme_html(self.MD, "Upload: Enchanter's Tower")
+        for want in ("<title>Upload: Enchanter&#x27;s Tower</title>", "<h1>Upload: Enchanter's Tower</h1>",
+                     "<p>Made by <code>tools/upload_package.py</code> from <code>x.json</code>.</p>",
+                     "<blockquote><p>A note with <strong>bold</strong> &amp; a &lt;tag&gt;.</p></blockquote>",
+                     "<th>What it's for</th>", "<tr><td><code>a.mp4</code></td><td>the video</td></tr>",
+                     "<h2>In YouTube Studio</h2>", '<ol start="0">', "<li><strong>Create → Upload videos</strong>, choose",
+                     "<li>Title: y.</li>", "<li>Paid promotion: no.</li>",
+                     "<li>Tags: none.</li></ul></li></ul></li>", "<li><strong>Monetization</strong>: on.</li></ol>"):
+            with self.subTest(want=want):
+                self.assertIn(want, page)
+        for tag in ("ol", "ul", "li", "table", "blockquote", "p"):
+            with self.subTest(tag=tag):
+                self.assertEqual(page.count(f"<{tag}>") + page.count(f"<{tag} "), page.count(f"</{tag}>"))
+
+
 if __name__ == "__main__":
     unittest.main()

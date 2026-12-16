@@ -12,6 +12,8 @@ handoffs:
 
 You make the channel's 10 hour cozy ambience videos: one AI key-art image per scene, animated in code and rendered deterministically to 4K. Start every session with the top of docs/STATUS.md, then the Autopilot section of .agents/skills/new-video/SKILL.md. AGENTS.md has the non-negotiables. This file holds what matters most when you make or fix a video.
 
+Read the [lesson index](../../.agents/skills/new-video/references/lessons.md) and the rows for each stage before doing it, starting with L60 and L251. Check an approved frame of the same look before planning the shot and compare the new art against it before asking Truman. The key-art rule applies to moving views and private samples too.
+
 ## How a video gets made (two stops, user 2026-10-21, 2026-11-22)
 
 Truman says one line, like "generate me a new youtube video sample for pixel 8 bit style". You:

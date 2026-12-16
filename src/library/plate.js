@@ -111,6 +111,8 @@ const FLICKER = {
   neon: [[0.2, 0.3]],
   lamp: [[0.05, 0.1]],
   screen: [[0.1, 0.3], [0.37, 0.2]],
+  // a magic glow (the Skyrim house's arcane enchanter: its runes and its orb): a slow swell and ebb, never a flicker
+  magic: [[0.09, 0.6], [0.23, 0.3], [0.61, 0.1]],
 };
 
 // Normalized flicker signal (-1..1) of a named region at time t: the signal its light follows in the plate
@@ -373,7 +375,7 @@ export async function plateLayer(ctx, opts) {
       uSurfW: { value: Array.from({ length: 4 }, () => new THREE.Vector4()) },
       uSurfK: { value: new THREE.Vector4(sf?.rest ?? 0, sf?.travel ?? 1, sf?.peel ?? 0, sf?.decay ?? 1) },
       uSurfD: { value: new THREE.Vector4(sf?.push ?? 0, sf?.swell ?? 0, sf?.peak ?? 1, 0) },
-      dbgMode: { value: { water: 1, off: 2, raw: 3, black: 4 }[ctx.params?.plate] ?? 0 },
+      dbgMode: { value: { water: 1, off: 2, raw: 3, black: 4, gray: 5 }[ctx.params?.plate] ?? 0 },
     },
   });
   // Water ripples in world space through the lake camera (opts.water = { camera, flow: [[x, y] upstream,

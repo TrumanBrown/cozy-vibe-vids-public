@@ -19,7 +19,8 @@ from audio_analyze import integrated_lufs, k_weight, loudness_blocks
 from cozy.audio.dsp import SR, TAU, _conv_causal, design_fir, fft_filter, pan_gains, peak_limit, unit
 from cozy.audio.events import (boat_wash, car_hiss, clock_tick, creak, fish_plop, frog_call, gutter, log_settle, neon_buzz,
                                paddle_slap, paddle_spill, stereo, train_pass, wake_laps)
-from cozy.audio.kernels import drip_wave, k_clink, k_crackle, k_near, k_patter, k_pop, k_roof, k_runoff, k_water
+from cozy.audio.kernels import drip_wave, k_clink, k_crackle, k_near, k_patter, k_pop, k_roof, k_runoff, k_snap, k_snap_pop, k_water
+from cozy.audio.minecraft import GAME_FIRES, GameFire
 from cozy.audio.recorded import RECORDINGS, Recorded
 
 BLK = 15                      # canonical block length (s)
@@ -32,7 +33,14 @@ LAYER = {"wash": 1, "patter": 2, "roof": 3, "water": 4, "runoff": 5, "drips": 6,
          "kern": 9, "ir": 10, "thunder": 11, "near": 12, "boat": 13, "lap": 14, "gutter": 15, "creak": 16, "fish": 17,
          "fire": 18, "crackle": 19, "murmur": 20, "clink": 21, "howl": 22, "room": 23, "city": 24, "car": 25, "train": 26,
          "ember": 27, "neon": 28, "pop": 29, "frog": 30, "surf": 31, "clock": 32, "river": 33, "wheel": 34,
-         "slap": 36, "spill": 37, "axle": 38, "spout": 39}   # 35 was the river's babble of bubbles (removed 2026-11-08)
+         "slap": 36, "spill": 37, "axle": 38, "spout": 39,   # 35 was the river's babble of bubbles (removed 2026-11-08)
+         "snap": 40, "snap_pop": 41, "gamefire": 42, "fire_rec": 43}
+# The fire's sound (scene audio fire_style, 2026-11-24: Truman found the synthesized crackle a bit high and not natural,
+# and asked for options and for Minecraft's own fire): "synth" the roar, hiss, crackles and pops of k_crackle and k_pop
+# (every scene before); "wood" the same roar under k_snap's unpitched crackles, sparser, the hiss quieter; "minecraft"
+# the game's fire block and "campfire" its campfire crackles (cozy/audio/minecraft.py), each over a softer roar;
+# "recording" a CC0 fireplace recording (RECORDINGS "fire_rec").
+FIRE_STYLES = ("synth", "wood", "minecraft", "campfire", "recording")
 
 # Ambience beds by setting (scene audio "bed"; config/aesthetics.json audio_bed). "rain": which rain layers play;
 # "muffle": 0..1 how much the rain is heard through glass (indoors); "extra": continuous non-rain layers with
@@ -127,7 +135,8 @@ DEFAULTS = {
     "stream_fall_s": 1.3,        # time for stream water to reach the ground below (splash lag)
     "fade_s": [2.0, 3.0],        # master fade in at t=0 / out at the end of the video
     "bed": "porch_rain",         # BEDS key (layers by setting)
-    "fire_pan": 0.5,             # fireplace position (pan -1..1) for the fire layer
+    "fire_pan": 0.5,             # fireplace position (pan -1..1) for the fire layer; scene audio "fire_style" picks how
+                                 # the fire sounds (FIRE_STYLES; "synth" when unset, so other scenes' config is unchanged)
     # New-setting event sounds, levels relative to the bed (dB, loudest window): passing car tire hiss (3 s),
     # distant train (3 s), a log settling in the fire with a burst of crackles (0.4 s), neon buzz (0.4 s),
     # candle gutter flutter (0.4 s).
@@ -195,9 +204,15 @@ class Ambience:
         kr = lambda name, k: rng(self.seed, LAYER["kern"], LAYER[name], k)  # noqa: E731
         makers = {"patter": (k_patter, 16), "near": (k_near, 12), "roof": (k_roof, 12), "water": (k_water, 16), "runoff": (k_runoff, 12)}
         banks = {name: [f(kr(name, i)) for i in range(n)] for name, (f, n) in makers.items() if name in self.active}
-        if "fire" in self.extra:
+        self.fire_style = cfg.get("fire_style") or "synth"
+        if self.fire_style not in FIRE_STYLES:
+            raise ValueError(f"audio.fire_style {self.fire_style!r} isn't one of {', '.join(FIRE_STYLES)}")
+        if "fire" in self.extra and self.fire_style == "synth":
             banks["crackle"] = [k_crackle(kr("crackle", i)) for i in range(16)]
             banks["pop"] = [k_pop(kr("pop", i)) for i in range(8)]
+        elif "fire" in self.extra and self.fire_style == "wood":
+            banks["crackle"] = [k_snap(kr("snap", i)) for i in range(32)]
+            banks["pop"] = [k_snap_pop(kr("snap_pop", i)) for i in range(12)]
         if "clink" in self.extra:
             banks["clink"] = [k_clink(kr("clink", i)) for i in range(8)]
         self.kfft = {k: np.stack([np.fft.rfft(np.pad(x, (0, N_EXT - len(x))).astype(np.float32)) for x in v]) for k, v in banks.items()}
@@ -217,6 +232,7 @@ class Ambience:
         # the flames' soft fizz, a breath that rises and falls, quiet (2026-11-08: twice as loud, centered at 4.5 kHz and
         # fluttering 15-30 times a second it sizzled high over the fire)
         self.hiss_fft = ext([(20, -70), (600, -32), (1500, -12), (3500, 0), (6500, -8), (11000, -20), (16000, -32), (22000, -50)])
+        self.game_hp_fft = ext([(10, -48), (25, -24), (45, -6), (70, -1), (100, 0), (22000, 0)])
         self.speech_fft = ext([(20, -50), (100, -20), (200, -6), (500, 0), (1000, -3), (2000, -11), (3000, -17), (5000, -28), (8000, -45), (22000, -70)])
         self.room_fft = ext([(20, -12), (60, -3), (200, 0), (1000, -4), (3000, -12), (8000, -26), (22000, -50)])
         self.city_fft = ext([(10, -40), (30, -8), (80, 0), (200, -3), (500, -12), (1500, -28), (4000, -50), (22000, -70)])
@@ -257,6 +273,12 @@ class Ambience:
         self.clock = cfg.get("clock") or None
         # layers played from a recording (the hot spring's spout, 2026-11-12): loops cut once, read by modulo in block()
         self.rec = {k: Recorded(k, rng(self.seed, LAYER[k], 1), cfg.get(f"{k}_pan")) for k in RECORDINGS if k in self.extra}
+        # a fire that isn't synthesized (fire_style): the game's sounds as seeded grains, or a recording's loops
+        fire_on = "fire" in self.extra
+        self.game_fire = GameFire(self.fire_style, float(np.clip(cfg.get("fire_pan", 0.0), -0.9, 0.9))) \
+            if fire_on and self.fire_style in GAME_FIRES else None
+        if fire_on and self.fire_style == "recording":
+            self.rec["fire_rec"] = Recorded("fire_rec", rng(self.seed, LAYER["fire_rec"], 1), cfg.get("fire_pan"))
         self._event_cache = {}
         self.master = None
         self.nominal = False
@@ -578,19 +600,36 @@ class Ambience:
         ex = self.extra
         if "fire" in ex:
             fp = float(np.clip(cfg.get("fire_pan", 0.0), -0.9, 0.9))
-            nz = self._noise("fire", 0, t0, 2)
-            roar = self._filter_ext(nz, self.roar_fft) * ((0.62 + 0.38 * (0.5 + 0.5 * self.snoise(201, t, 0.35))) * (0.85 + 0.15 * self.snoise(202, t, 2.3)))[:, None]
-            hiss = self._filter_ext(self._noise("fire", 1, t0, 2), self.hiss_fft) * (0.55 + 0.45 * (0.5 + 0.5 * self.snoise(203, t, 0.9)))[:, None]
-            crate = 9.0
-            burst = lambda tg: crate * (0.25 + 1.6 * np.maximum(self.snoise(204, tg, 0.8), 0) ** 1.5)  # noqa: E731
-            g = self._grains("crackle", 0, t0, crate, burst, 0.6, lambda r, n, p=fp: p + r.uniform(-0.18, 0.18, n), self.kfft["crackle"].shape[0])
-            crk = self._convolve_bank("crackle", *g) * self._norm(crate, 0.6)
-            crk = 8.0 * np.tanh(crk / 8.0)          # round only the extreme snaps (memoryless: random access stays exact)
-            g = self._grains("pop", 0, t0, 0.28, lambda tg: 0.28 + 0 * tg, 0.5, lambda r, n, p=fp: p + r.uniform(-0.12, 0.12, n), self.kfft["pop"].shape[0])
-            pops = self._convolve_bank("pop", *g) * self._norm(0.28, 0.5)
-            pops = 8.0 * np.tanh(pops / 8.0)
-            L, R = pan_gains(np.array([fp]))
-            dry["fire"] = (1.0 * roar + 0.075 * hiss) * np.array([L[0], R[0]]) * 1.4 + 0.35 * crk + 0.25 * pops
+            st = self.fire_style
+            if st == "recording":
+                # the recording's two loops at the block's own samples, blended by a slow seeded balance (as the spout)
+                a, b = self.rec["fire_rec"].read(int(round(t0 * SR)) + np.arange(N_EXT, dtype=np.int64))
+                th = 0.25 * np.pi * (1 + 0.8 * self.snoise(205, t, 41.0))
+                dry["fire"] = a * np.cos(th)[:, None] + b * np.sin(th)[:, None]
+            else:
+                nz = self._noise("fire", 0, t0, 2)
+                roar = self._filter_ext(nz, self.roar_fft) * ((0.62 + 0.38 * (0.5 + 0.5 * self.snoise(201, t, 0.35))) * (0.85 + 0.15 * self.snoise(202, t, 2.3)))[:, None]
+                L, R = pan_gains(np.array([fp]))
+            if self.game_fire is not None:
+                # the game's own fire over a softer roar (its sounds have no steady flame of their own between plays); the
+                # fire block's sound played down to 0.3 of its pitch carries a rumble under 45 Hz a fireplace doesn't have
+                game = self.game_fire.block(lambda s: rng(self.seed, LAYER["gamefire"], 0, s + SLOT_OFS), t0, N_EXT)
+                game = self._filter_ext(game, self.game_hp_fft)
+                game = 5.0 * np.tanh(game / 5.0)        # round where plays pile up (memoryless: random access stays exact)
+                dry["fire"] = (0.35 if st == "minecraft" else 0.6) * roar * np.array([L[0], R[0]]) * 1.4 + game
+            elif st in ("synth", "wood"):
+                # synth: as every scene before 2026-11-24; wood: k_snap's crackles, fewer and more varied, the hiss quieter
+                hiss_g, crate, csig, crk_g, prate, psig, pop_g = ((0.075, 9.0, 0.6, 0.35, 0.28, 0.5, 0.25) if st == "synth"
+                                                                  else (0.03, 6.0, 0.8, 0.3, 0.2, 0.6, 0.3))
+                hiss = self._filter_ext(self._noise("fire", 1, t0, 2), self.hiss_fft) * (0.55 + 0.45 * (0.5 + 0.5 * self.snoise(203, t, 0.9)))[:, None]
+                burst = lambda tg: crate * (0.25 + 1.6 * np.maximum(self.snoise(204, tg, 0.8), 0) ** 1.5)  # noqa: E731
+                g = self._grains("crackle", 0, t0, crate, burst, csig, lambda r, n, p=fp: p + r.uniform(-0.18, 0.18, n), self.kfft["crackle"].shape[0])
+                crk = self._convolve_bank("crackle", *g) * self._norm(crate, csig)
+                crk = 8.0 * np.tanh(crk / 8.0)          # round only the extreme snaps (memoryless: random access stays exact)
+                g = self._grains("pop", 0, t0, prate, lambda tg: prate + 0 * tg, psig, lambda r, n, p=fp: p + r.uniform(-0.12, 0.12, n), self.kfft["pop"].shape[0])
+                pops = self._convolve_bank("pop", *g) * self._norm(prate, psig)
+                pops = 8.0 * np.tanh(pops / 8.0)
+                dry["fire"] = (1.0 * roar + hiss_g * hiss) * np.array([L[0], R[0]]) * 1.4 + crk_g * crk + pop_g * pops
         if "murmur" in ex:
             K = 10
             nz = self._filter_ext(self._noise("murmur", 0, t0, K), self.speech_fft)
@@ -615,6 +654,18 @@ class Ambience:
             dry["howl"] = (h * 0.8 + rum * 0.6) * gust
         if "room" in ex:
             dry["room"] = self._filter_ext(self._noise("room", 0, t0, 2), self.room_fft)
+        if "rail" in ex:
+            # Two axles over the same joint. Absolute time keeps the muffled
+            # double knock and the slower changes in track speed across blocks.
+            phase = (t / 1.73 + 0.11 * np.sin(t * 0.29) + 0.17 * np.sin(t * 0.093)) % 1
+            joints = np.zeros_like(t)
+            for delay, strength in ((0.0, 1.0), (0.147, 0.76)):
+                age = (phase - delay) % 1
+                joints += strength * (1 - np.exp(-age * 185)) * np.exp(-age * 19)
+            roll = self._filter_ext(self._noise("train", 6, t0, 2), self.rumble_fft)
+            wheels = self._filter_ext(self._noise("train", 7, t0, 2), self.city_fft)
+            swell = 1 + 0.14 * self.snoise(507, t, 7.0)
+            dry["rail"] = roll * (swell + joints)[:, None] + wheels * (0.25 + 1.25 * joints)[:, None]
         if "city" in ex:
             dry["city"] = self._filter_ext(self._noise("city", 0, t0, 2), self.city_fft) * (0.75 + 0.25 * self.snoise(500, t, 6.0))[:, None]
         if "surf" in ex:
@@ -633,8 +684,8 @@ class Ambience:
         if "spout" in ex:
             dry["spout"] = self.spout_block(t0, t)
         # Levels, reverb send, crop the warm-up.
-        sends = {**cfg["reverb"]["sends"], "fire": 0.25, "murmur": 0.6, "clink": 0.55, "howl": 0.2, "room": 0.0, "city": 0.1, "surf": 0.3,
-                 "river": 0.15, "wheel": 0.22, "spout": 0.08}
+        sends = {**cfg["reverb"]["sends"], "fire": 0.55 if self.fire_style == "recording" else 0.25, "murmur": 0.6, "clink": 0.55,
+                 "howl": 0.2, "room": 0.0, "city": 0.1, "surf": 0.3, "river": 0.15, "wheel": 0.22, "spout": 0.08}
         send = np.zeros((N_EXT, 2))
         for k in dry:
             dry[k] = dry[k] * 10 ** ((lv[k] if k in lv else ex.get(k, 0.0)) / 20)
@@ -822,7 +873,14 @@ class Ambience:
             key = ("ember", ev["id"])
             if key not in self._event_cache:
                 r = rng(self.seed, LAYER["ember"], ev["seed"])
-                w = log_settle(r, int(ev.get("n", 8)), float(np.clip(self.cfg.get("fire_pan", 0.0), -0.9, 0.9)))
+                # its crackles are the fire's own: the game's sounds (fewer, they are longer), or the wood snaps under a
+                # wood or recorded fire (2026-11-24)
+                n, kw = int(ev.get("n", 8)), {}
+                if self.game_fire is not None:
+                    n, kw = max(2, n // 3), {"crackle": self.game_fire.grain, "pop": self.game_fire.grain}
+                elif self.fire_style in ("wood", "recording"):
+                    kw = {"crackle": k_snap, "pop": k_snap_pop}
+                w = log_settle(r, n, float(np.clip(self.cfg.get("fire_pan", 0.0), -0.9, 0.9)), **kw)
                 w = peak_limit(self._level(w, e2["ember_db"] + 4 * (ev.get("power", 0.8) - 0.8), 0.4), -9.0)
                 self._event_cache[key] = [(ev["t"], w)]
             out += self._event_cache[key]
@@ -910,8 +968,9 @@ class Ambience:
         # nor a recorded layer's file and loops (the hot spring's spout, 2026-11-12)
         surf = [len(self.surf_t), round(float(self.surf_a.sum()), 3)] if len(self.surf_t) else []
         rec = [self.rec[k].key for k in sorted(self.rec)]
+        game = [self.game_fire.key] if self.game_fire is not None else []
         key = hashlib.sha1(json.dumps([VERSION, self.seed, self.cfg, self.tl.get("weather"), self.L] + ([surf] if surf else [])
-                                      + [sorted(self.active), self.extra] + ([rec] if rec else []),
+                                      + [sorted(self.active), self.extra] + ([rec] if rec else []) + game,
                                       sort_keys=True).encode()).hexdigest()[:16]
         cache = pathlib.Path(cache_dir) / "audio_cal.json"
         if cache.exists():

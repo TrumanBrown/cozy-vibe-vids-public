@@ -56,7 +56,10 @@ BED_SOUNDS = {"fire": "a crackling fire", "howl": "a soft wind", "murmur": "a ca
               "spout": "a bamboo spout pouring into the hot spring"}
 # Bed layers that play a recording, not synthesis (cozy/audio/recorded.py RECORDINGS): his blurb says the ambience is
 # synthesized in his engine with no recordings or sound-effect libraries, so finish_video names them (2026-11-12)
-RECORDED = {"spout": "the water pouring from the spout"}
+RECORDED = {"spout": "the water pouring from the spout", "fire_rec": "the crackling fire"}
+# The fire played from Minecraft's own sounds (scene audio fire_style, 2026-11-24): not synthesized, and not public domain
+# either, so his blurb says whose they are
+GAME_SOUNDS = {"minecraft": "the fire is Minecraft's own fire sound", "campfire": "the fire's crackle is Minecraft's own campfire sound"}
 EVENT_SOUNDS = {"lightning": "thunder", "farflash": "distant thunder", "boat": "boats passing", "fish": "fish splashing",
                 "frog": "a frog's call", "flurry": "gusts of wind", "car": "cars passing", "train": "a distant train"}
 SOUND_CLAIMS = (    # (the sound, how a line names it, the mix keys that make it true; none = no layer makes it yet)
@@ -301,6 +304,23 @@ def and_list(xs):
     return xs[0] if len(xs) == 1 else f"{', '.join(xs[:-1])} and {xs[-1]}"
 
 
+def slugify(s):
+    """The words of s in lowercase joined by hyphens, an apostrophe dropped: "Enchanter's Tower" is enchanters-tower
+    (2026-11-24: it was enchanter-s-tower, and the model's enchanters-tower-goldenhour was refused for it)."""
+    return re.sub(r"[^a-z0-9]+", "-", re.sub(r"['\u2019]", "", str(s).lower())).strip("-")
+
+
+def time_word(t):
+    """The brief's time of day as one plain word for the template: evening, morning, day or night. It matched only a few
+    exact values, so "golden hour", "dawn" and "blue hour" came out as night (the Enchanter's Tower, 2026-11-24)."""
+    t = (t or "").lower()
+    for keys, w in ((("golden hour", "sunset", "dusk", "evening", "blue hour", "twilight"), "evening"),
+                    (("dawn", "sunrise", "morning"), "morning"), (("noon", "afternoon", "midday", "day"), "day")):
+        if any(k in t for k in keys):
+            return w
+    return "night"
+
+
 def template_words(f, fx, subj):
     """Plain words from the brief and the look, used where the model's fail the rules (or in a dry run). A known mix
     with no rain on a night that isn't snowy is a clear one (the jungle temple, 2026-10-27)."""
@@ -326,7 +346,7 @@ def template_words(f, fx, subj):
                     mt, mw, mh = tag, word, hashtag
                     break
     storm = fx["storm"]
-    tw = {"dusk": "evening", "evening": "evening", "late evening": "evening", "morning": "morning", "day": "day"}.get(b.get("time") or "", "night")
+    tw = time_word(b.get("time"))
     clear = ww == "clear"
     wtag = (("distant thunder" if clear else f"{ww} & distant thunder") if storm else "falling snow" if ww == "snow" else
             f"clear {tw}" if clear else "soft rain")
@@ -343,7 +363,7 @@ def template_words(f, fx, subj):
                + (" and a storm passing in the distance" if storm else "")
                + ". " + (f"The friends here are {and_list([('an ' if s[0] in 'aeiou' else 'a ') + s for s in sp])}"
                          + (f", all native to {reg}. " if reg else ". ") if sp else "") + promise_line(f))
-    slug = re.sub(r"[^a-z0-9]+", "-", (f"{name} {tw}" if clear else name if name.lower().startswith(adj) else f"{adj} {name}").lower()).strip("-")
+    slug = slugify(f"{name} {tw}" if clear else name if name.lower().startswith(adj) else f"{adj} {name}")
     return {"name": name, "slug": slug, "music_word": mw, "music_tag": mt, "weather_word": ww, "weather_tag": wtag, "note": note,
             "caption": f"{name.lower()}, a {adj} {tw}", "titles": [title], "opening": opening,
             "hashtags": [mh, {"snow": "#snowambience", "rain": "#rainsounds"}.get(ww, "#nightambience" if tw == "night" else "#relaxingambience"),
@@ -389,7 +409,7 @@ def word_problems(f, w, fx):
     if pn:
         if name != pn:
             add("name", f"name {name!r}: the place's name is the brief's, {pn!r}")
-        if re.sub(r"[^a-z0-9]+", "-", pn.lower()).strip("-") not in w["slug"]:
+        if slugify(pn) not in w["slug"]:
             add("slug", f"slug {w['slug']!r}: it holds the place's name, {pn!r}")
         for i, t in enumerate(w["titles"]):
             if not game and pn.lower() not in t.lower():           # his game form says the place in plain words

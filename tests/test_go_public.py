@@ -111,7 +111,11 @@ class Export(unittest.TestCase):
                   b"git clone https://github.com/someone/private-thing.git\n"
                   b"someone/private-thing-public and someone/private-things stay as they are\n")
         with tarfile.open(fileobj=buf, mode="w", format=tarfile.USTAR_FORMAT) as tar:
-            for name, body in (("docs/a.txt", b"hello\n"), ("README.md", readme)):
+            for name, body in ((".private-scenes", b"study\n"), ("assets/keyart/study/1.png", b"art"),
+                               ("assets/keyart/study.hand.json", b"{}"), ("scenes/study/brief.json", b"{}"),
+                               ("docs/asset-ledger.csv", b'path,notes\nassets/keyart/study/1.png,"private\nnote"\n'
+                                                         b'assets/keyart/study-two/1.png,keep\n'),
+                               ("docs/a.txt", b"hello\n"), ("README.md", readme)):
                 info = tarfile.TarInfo(name)
                 info.size = len(body)
                 tar.addfile(info, io.BytesIO(body))
@@ -127,7 +131,9 @@ class Export(unittest.TestCase):
                              b"git clone https://github.com/someone/private-thing-public.git\n"
                              b"someone/private-thing-public and someone/private-things stay as they are\n"
                              b"\n" + G.PUBLIC_NOTE.encode() + b"\n")
-        self.assertEqual((files, stubs, scrubbed, execs), (2, [], 0, []))
+            self.assertEqual((Path(tmp) / "docs" / "asset-ledger.csv").read_bytes(),
+                             b"path,notes\nassets/keyart/study-two/1.png,keep\n")
+        self.assertEqual((files, stubs, scrubbed, execs), (3, [], 0, []))
         proc.wait.assert_called_once()
 
     def test_readme_note(self):

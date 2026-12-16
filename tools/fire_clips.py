@@ -51,8 +51,13 @@ CORE_MIN_BLOCKY = 0.3
 
 
 def core_min_for(scene):
-    """The core-flow gate for a scene: CORE_MIN_BLOCKY when its look is voxel or pixel art, else CORE_MIN."""
+    """The core-flow gate for a scene: CORE_MIN_BLOCKY when its look is voxel or pixel art, else CORE_MIN. A brief's
+    `fire_core_min` (with its why in `fire_core_min_why`) sets it for one scene whose fire the measure misreads: the
+    Skyrim house's fire burns low under a hanging pot, so its bright center is the glowing ember bed, and its clips
+    scored 0.79 to 1.35 while their flames changed shape every quarter second (2026-12-16). The center strip decides."""
     brief = load_json(ROOT / "scenes" / scene / "brief.json", {})
+    if brief.get("fire_core_min") is not None:
+        return float(brief["fire_core_min"])
     look = (load_json(ROOT / "config" / "aesthetics.json", {}).get("aesthetics", {}).get(brief.get("aesthetic", ""), {}) or {})
     return CORE_MIN_BLOCKY if look.get("style") in ("voxel", "pixel") else CORE_MIN
 FIRE_PROMPT = ("A wood fire burns steadily in this painting ({what}). The whole fire is alive, its bright center most of all: "

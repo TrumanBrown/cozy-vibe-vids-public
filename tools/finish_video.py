@@ -25,10 +25,14 @@ its full path, the QA results, the suggested thumbnail, the title and what Truma
              - first, and suggested, the channel's pixel concept Truman picked on both published videos: a big close-up
                of the hero (a steaming dish the place is named for, else the pet, else the main steaming vessel or the
                fire) with the place name in amber pixel letters and the music tag ("<music> & rain"), 4K and 10 HR;
+             - then the whole picture with few words kept off the view, the fire and the pet (room-name, window-view,
+               room-quiet, room-letterbox; Truman 2026-11-24, L250), on every look that isn't painted by hand;
              - concepts in the look's own fonts and motifs (config/aesthetics.json thumb): neon tubes when the look
                has a neon font, a card from its motifs (a ticket, a label, a chalkboard, a sign), a handwritten note
                over the pet, a polaroid with a caption, and the place name over a soft shade; then more pixel options
-               (the place card, the other hero). Pixel looks (Minecraft, the pixel farm) get pixel concepts only;
+               (the place card, the other hero). Pixel looks (Minecraft, the pixel farm) get pixel concepts only:
+               the close-up, the whole-picture ones (on Minecraft looks also Minecraft's Now Playing line and an
+               item tooltip), then the place card, the polaroid and the sign;
              - 4K and 10 HR on every one, and every line in a color that stands out from what's right behind it
                (lessons L65): the background under each line is measured on the graded frame; a neon line takes a tube
                color that the bright things behind it don't share (pink for the main line unless they do), over a dark
@@ -37,7 +41,7 @@ its full path, the QA results, the suggested thumbnail, the title and what Truma
            fonts it uses are logged in docs/asset-ledger.csv first when they aren't yet (AGENTS.md: logged before use).
   publish  assets/publish/<scene>.json, made only when there is none (never overwritten): slug, name, the 10 h folder and
            its video (master_music.mp4 with music, else master.mp4), the thumbnails (the pixel concept suggested; Test &
-           compare: it and two look-styled ones), titles and the description's opening, about 8 hashtags, no tags,
+           compare: it, a whole-room one and one more), titles and the description's opening, about 8 hashtags, no tags,
            Film & Animation. The chat model drafts the words in his form from the scene's brief and his published
            videos (docs/records/*/published.md): the ramen alley's titles, or for a game's own music (Minecraft, Skyrim)
            his game form, "4K <the place> with calm <game> music and <its main sound>, no ads (10 hours)". They must pass
@@ -67,7 +71,7 @@ from collections import deque
 from cozy.paths import ROOT, PY, config, rel
 from cozy.ledger import row as ledger_row
 from cozy.voice import AI_WORDS, voice_problems  # noqa: E402
-from cozy.publish.words import RECORDED, WORD_FIELDS, and_list, draft_words, facts, region_word, sound_problems, template_words
+from cozy.publish.words import GAME_SOUNDS, RECORDED, WORD_FIELDS, and_list, draft_words, facts, region_word, sound_problems, template_words
 from cozy.publish.thumb_spec import ThumbSpec, overlap
 
 NODE = shutil.which("node") or "node"
@@ -239,12 +243,14 @@ def package_text_problems(S, tspec, f):
     fx = facts(f.timeline(make=not f.dry), f.period, f.period)
     if fx["known"]:
         P += [f"the title, description or hashtags {p}" for p in sound_problems("\n".join([*titles, description]), fx["sounds"])]
-        # a recording in the mix (2026-11-12): the text can't say there are none, or that every sound is synthesized, unless
-        # Truman keeps his standard description for that video and handles it himself (the brief's publish.recording_note)
-        rec = f.recorded(fx["sounds"])
-        if rec and (m := re.search(r"(?i)\bno\b[^.\n]*\b(?:recordings|sound-effect librar\w*)|\bevery\s+other\s+effect\)\s+is\s+synthesized"
-                                   r"(?![^\n]*public domain recording)", description)):
-            P.append(f"the description says {m.group(0)!r}, but {and_list(rec)} is a recording")
+        # a recording or a game's sounds in the mix (2026-11-12, 2026-11-24): the text can't say there are none, or that every
+        # sound is synthesized, unless Truman keeps his standard description for that video and handles it himself (the
+        # brief's publish.recording_note)
+        rec, game = f.recorded(fx["sounds"]), f.game_sounds(fx["sounds"])
+        if (rec or game) and (m := re.search(r"(?i)\bno\b[^.\n]*\b(?:recordings|sound-effect librar\w*)|\bevery\s+other\s+effect\)\s+is\s+synthesized"
+                                             r"(?![^\n]*(?:public domain recording|Minecraft's own))", description)):
+            what = ([f"{and_list(rec)} is a recording"] if rec else []) + game
+            P.append(f"the description says {m.group(0)!r}, but {'; '.join(what)}")
     if re.search(r"(?i)\bmusic\b", public) and "music" not in S.get("video", ""):
         P.append(f"the text or thumbnail promises music, but {S.get('video')} isn't the music master")
     return P
@@ -391,6 +397,9 @@ class Finish:
             raise Stop(f"no pet, steaming vessel, fire or lantern in {self.pd / 'regions.json'} for the close-up")
         th = self.look.get("thumb") or {}
         roles = font_roles(self.look, config("fonts")["fonts"])
+        # the whole picture with few words, kept off the view, the fire and the pet (Truman 2026-11-24, L250)
+        room = [("room-name", "room_name", None), ("window-view", "window_view", None), ("room-quiet", "room_quiet", None),
+                ("room-letterbox", "room_letterbox", None)]
         if th.get("painterly"):
             # a look painted by hand gets painterly concepts only, no pixel letters (Truman 2026-10-26, L160)
             subj = pet or hero
@@ -409,21 +418,24 @@ class Finish:
         elif not th or "pixel" in th.get("fonts", []) or not roles:
             pixel_look = True
             first = f"pixel-{region_word(hero)}"
-            C = [(first, "pixel_hero", hero), ("pixel-place-card", "pixel_place", pet), ("pixel-polaroid", "pixel_polaroid", None),
-                 ("pixel-sign", "pixel_sign", None)]
-            trio = [first, "pixel-place-card", "pixel-polaroid"]
+            # Minecraft's own Now Playing line and item tooltip only on Minecraft looks
+            if self.minecraft:
+                room = [("room-now-playing", "room_now_playing", None)] + room + [("room-tooltip", "room_tooltip", None)]
+            C = [(first, "pixel_hero", hero)] + room + [("pixel-place-card", "pixel_place", pet),
+                                                        ("pixel-polaroid", "pixel_polaroid", None), ("pixel-sign", "pixel_sign", None)]
+            trio = [first, "room-now-playing" if self.minecraft else "room-name", "window-view"]
         else:
             pixel_look = False
             first = f"pixel-{region_word(hero)}"
             subj = pet or hero
             cname, kind, motif = card_kind(th.get("motifs", []))
             note = f"{region_word(subj)}-note"
-            C = [(first, "pixel_hero", hero)] + ([("neon-sign", "neon", None)] if roles["neon"] else []) + [
+            C = [(first, "pixel_hero", hero)] + room + ([("neon-sign", "neon", None)] if roles["neon"] else []) + [
                 (cname, "card", (kind, motif)), (note, "note", subj), ("polaroid-note", "polaroid", None),
                 ("place-name", "title", None), ("pixel-place-card", "pixel_place", None)]
             if other is not None:
                 C.append((f"pixel-{region_word(other)}", "pixel_hero", other))
-            trio = [first, "neon-sign" if roles["neon"] else cname, note if subj is not hero else "polaroid-note"]
+            trio = [first, "room-name", "neon-sign" if roles["neon"] else cname]
         seen, out = set(), []
         for n, k, arg in C:
             while n in seen:
@@ -557,6 +569,14 @@ class Finish:
         bl = self.blurb_lines()
         if bl:
             spec["blurb"] = bl
+        # his standard description kept with a recording or a game's sound in the mix (the brief's publish.recording_note
+        # false, 2026-11-15 and 2026-11-24): the upload notes point at the line that no longer holds, for him to edit
+        kept = self.kept_sources()
+        if kept:
+            spec["notes"] = [f"The description is your standard one, as you asked, but {and_list(kept)}. "
+                             f"{'It is' if len(kept) == 1 else 'They are'} left out of the sounds your blurb says are "
+                             "synthesized, and its line \"No stock footage, recordings or sound-effect libraries.\" isn't "
+                             "true for this video. Edit that line as you see fit."]
         probs = package_text_problems(spec, tspec, self)
         if probs:
             raise Stop("the drafted publish spec breaks upload_package's rules:\n  - " + "\n  - ".join(probs))
@@ -569,7 +589,10 @@ class Finish:
         the tide pool's sound is mostly its waves (2026-11-05); the Skyrim mill's, its river and waterwheel (2026-11-08).
         A layer that plays a recording (the hot spring's spout, a CC0 recording, 2026-11-12) isn't synthesized: the blurb
         names it as a public domain recording and drops "recordings or sound-effect libraries", unless the brief keeps
-        his standard description (recorded())."""
+        his standard description (recorded()). A fire played from a recording or from Minecraft's own sounds (scene audio
+        fire_style, 2026-11-24) leaves the list of synthesized sounds and gets its own line the same way (game_sounds()).
+        When he keeps his standard description, the fire still leaves the list (it would say a recording is synthesized),
+        and the spec's notes point him at the line about recordings."""
         import upload_package as U
         text = U.BLURB.read_text(encoding="utf-8").rstrip("\n")
         std = "(rain, wind, thunder and every other effect)"
@@ -577,28 +600,59 @@ class Finish:
         snd = fx["sounds"]
         rain = "rain" in snd or not fx["known"]
         rec = self.recorded(snd)
-        if std not in text or (fx["storm"] and rain and not rec):
+        game = self.game_sounds(snd)
+        if std not in text or (fx["storm"] and rain and not (rec or game)):
             return None
+        # a fire that isn't synthesized never goes in the list, even when he keeps his standard description (2026-11-24)
+        fire_elsewhere = bool(self._game_sounds(snd)) or RECORDED["fire_rec"] in self._recorded(snd)
         parts = ((["rain"] if rain else []) + (["the waves"] if "surf" in snd else []) + (["the river"] if "river" in snd else [])
                  + (["the waterwheel"] if "wheel" in snd else []) + ["wind"]
-                 + (["the crackling fire"] if "fire" in snd else []) + (["thunder"] if fx["storm"] else []))
+                 + (["the crackling fire"] if "fire" in snd and not fire_elsewhere else []) + (["thunder"] if fx["storm"] else []))
         if not rain:
             parts += [w for k, w in (("frog", "the frog's call"), ("fish", "fish splashing"), ("boat", "boats passing")) if k in snd][:2]
         text = text.replace(std, f"({', '.join(parts)} and every other effect)")
+        said = []
         if rec:
-            said, what = "is synthesized in my engine.", and_list(rec)
-            text = text.replace(said, f"{said} {what[0].upper() + what[1:]} "
-                                      f"{'is a public domain recording' if len(rec) == 1 else 'are public domain recordings'}.")
+            what = and_list(rec)
+            said.append(f"{what[0].upper() + what[1:]} {'is a public domain recording' if len(rec) == 1 else 'are public domain recordings'}.")
+        said += [g[0].upper() + g[1:] + "." for g in game]
+        if said:
+            text = text.replace("is synthesized in my engine.", f"is synthesized in my engine. {' '.join(said)}")
             text = text.replace("No stock footage, recordings or sound-effect libraries.", "No stock footage.")
         return text.split("\n")
 
+    def fire_style(self):
+        return (((getattr(self, "sc", None) or {}).get("audio") or {}).get("fire_style")) or "synth"
+
+    def keeps_description(self):
+        return ((getattr(self, "brief", None) or {}).get("publish") or {}).get("recording_note") is False
+
     def recorded(self, sounds):
-        """The recorded layers in the mix the description names (cozy.publish.words RECORDED), or [] when the brief keeps
-        his standard description: `"publish": {"recording_note": false}` (Truman 2026-11-15, the Yuzu Spring: don't change
-        the description, he deals with the recording himself)."""
-        if ((getattr(self, "brief", None) or {}).get("publish") or {}).get("recording_note") is False:
+        """The recorded layers in the mix the description names (cozy.publish.words RECORDED; the fire when the scene's
+        fire_style is "recording"), or [] when the brief keeps his standard description: `"publish": {"recording_note":
+        false}` (Truman 2026-11-15, the Yuzu Spring: don't change the description, he deals with the recording himself)."""
+        return [] if self.keeps_description() else self._recorded(sounds)
+
+    def _recorded(self, sounds):
+        have = set(sounds) | ({"fire_rec"} if "fire" in sounds and self.fire_style() == "recording" else set())
+        return [w for k, w in RECORDED.items() if k in have]
+
+    def game_sounds(self, sounds):
+        """Minecraft's own sounds in the mix the description names (the fire, when the scene's fire_style is "minecraft" or
+        "campfire", 2026-11-24): not synthesized and not public domain, so they get their own line. [] when the brief
+        keeps his standard description."""
+        return [] if self.keeps_description() else self._game_sounds(sounds)
+
+    def _game_sounds(self, sounds):
+        st = self.fire_style()
+        return [GAME_SOUNDS[st]] if "fire" in sounds and st in GAME_SOUNDS else []
+
+    def kept_sources(self):
+        """What isn't synthesized when he keeps his standard description, said for the upload notes ([] otherwise)."""
+        if not self.keeps_description():
             return []
-        return [w for k, w in RECORDED.items() if k in sounds]
+        snd = facts(self.timeline(make=not self.dry), self.period, self.period)["sounds"]
+        return [f"{w} is a public domain recording" for w in self._recorded(snd)] + self._game_sounds(snd)
 
     def ledger_missing(self):
         """Tracks of the 10 h music plan that aren't in docs/asset-ledger.csv (AGENTS.md: logged before use)."""

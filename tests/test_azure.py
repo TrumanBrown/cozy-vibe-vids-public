@@ -198,6 +198,11 @@ class AccountStaysLocal(unittest.TestCase):
             with self.assertRaises(SystemExit) as e:
                 azure_ai.find_account("rg")
         self.assertIn("az login", str(e.exception))
+        with mock.patch.object(azure_ai.subprocess, "run") as run:                # cmd.exe would read & and |
+            for bad in ("rg & calc", "rg|x", "", None):
+                with self.assertRaises(SystemExit):
+                    azure_ai.find_account(bad)
+        run.assert_not_called()
 
     def test_the_first_call_on_a_new_machine_writes_the_local_file(self):
         """The laptop needs nothing by hand (2026-11-22): without config/azure.local.json the first call looks the

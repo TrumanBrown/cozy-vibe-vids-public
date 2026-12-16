@@ -1,0 +1,47 @@
+{
+  "scene": "skyrim-house-snow",
+  "aesthetic": "skyrim-home",
+  "created": "2026-12-16",
+  "setting": "one locked-off wide shot at standing eye height inside a small, cozy Nord player house of the game on a snowy night, framed close so the room's details fill the picture: the fieldstone hearth with an iron cooking pot over a low fire at the left, a window of clear glass in the back wall looking out on the snow, the game's arcane enchanter and alchemy lab along the right side of the room, an iron-banded chest under the window, and a heavy plank table in the near right corner with the traveler's things on it. Nobody is home but the dog",
+  "time": "night",
+  "weather": "gentle snowfall at night",
+  "pet": "a scruffy brown-and-white dog curled up asleep on a bear pelt in front of the hearth, its ears and its tail over its paws clearly visible",
+  "props": [
+    "the game's arcane enchanter: a low black iron table with dragon heads rising at its back corners, a row of dripping white candles and a horned skull holding a green glowing orb on its back ledge, glowing cyan runes in the star inscribed on its slate top",
+    "the game's alchemy lab: a round dark wooden table on a cross-shaped base, a star carved on its top with a shallow bowl of glowing green liquid in the middle, a small iron burner and teal-green glass flasks and retorts at its side",
+    "an iron cooking pot hanging over the hearth's low fire, its stew calm with no steam drawn",
+    "a wooden chest with iron bands and a rounded lid under the window",
+    "a round iron chandelier ring with candles hanging from a ceiling beam",
+    "the horned iron helmet, a sweetroll, gold septims, cheese and a bottle of mead on the near table"
+  ],
+  "signature": "the arcane enchanter's runes and orb glow and the alchemy lab's green bowl breathes its vapor, the way they do in the game, beside the hearth fire and the steaming pot while snow falls past the window",
+  "signature_detail": "once every 20 minutes a wheel of cheese rolls out from under the alchemy lab, across the floor in front of the chest and out of sight behind the jugs by the hearth, the game's physics joke; added in animation, not painted in the image",
+  "stages": [
+    "a clear lane of bare floor planks between the near table and the back of the room, running across the frame, for a wheel of cheese to roll along",
+    "the window's clear glass with the snowy night outside",
+    "the hearth's low fire and the cooking pot over it",
+    "the arcane enchanter's top with its runes and orb, and the alchemy lab's round top with its green bowl, both in clear view"
+  ],
+  "foreground": "the near corner of a heavy plank table at the lower right, its top level and in clear view; on the tabletop, set down after a long day, the horned iron helmet (a round iron cap with two big curved horns and cheek guards) beside a sweetroll (a small round bun with thick white icing) on a wooden plate, a small heap of gold septim coins, a wedge of cheese and a squat bottle of mead with a cork; at the lower left the bear pelt with the dog asleep on it, an arm's length from the hearth so the fire and the dog stay apart",
+  "midground": "at the left the hearth of rough gray fieldstone with a low fire and an iron cooking pot hanging over it from an iron hook, a calm brown stew in it; along the back wall under the window an iron-banded wooden chest with a rounded lid, and shelves on the plaster wall with wheels of cheese, clay jugs, potion bottles and books; at the right the game's arcane enchanter: a low table of black iron whose edges hang down in scallops like bat wings and whose two back corners rise into tall curved necks ending in open-jawed dragon heads; on a narrow ledge along its back a row of thick white candles with long wax drips and, in the middle, a horned skull holding up a small glass orb that glows green; its flat top of dark slate tiles is inscribed with a large star of thin lines, and small rune symbols in the star's points glow soft cyan; nearer the window the game's alchemy lab: a round, thick table of dark wood on a heavy cross-shaped base with a low curved rail around the back of its top, the top carved with a big star of lines with small round wells at its points and a shallow bowl in the middle full of glowing green liquid, and at its side a small black iron burner with a glowing slot and teal-green glass flasks and retorts joined by glass tubes; above the room a round iron chandelier ring with candles hangs from a ceiling beam on chains",
+  "background": "through a wide window of many small square panes of clear glass that fills most of the back wall, from just above the chest up to the ceiling beam: the snowy night outside, snow lying thick on a dark village lane and on the roofs of two Nord houses across it, their carved dragon-head gables against the sky and a few small warmly lit windows, dark pines and a snowy mountain behind under low snow clouds, no moon; the air outside is clear (the falling snow is animated afterwards, so no snowflakes are painted in the air)",
+  "light": "Real darkness: the hearth fire is the main light, warm and low from the left, falling off within a few meters; the chandelier's candles and the enchanter's candles add small warm pools; the enchanter's runes glow soft cyan and the alchemy lab's bowl soft green, each lighting only its own tabletop; cool blue snow light comes through the window; the corners and the rafters lie in deep shadow",
+  "composition": "A small room framed close: the back wall only a few steps from the camera; the floor shows as a strip of planks between the near table and the back of the room, no more than a fifth of the frame's height, wide enough for the lane; the hearth and the sleeping dog at the left, the wide window across the middle of the back wall, the arcane enchanter and the alchemy lab at the right, the table corner with the helmet at the lower right; every part of the frame holds detail with no large empty areas; the posts and beams are plain timber",
+  "title_idea": "4K snowy Nord house with calm Skyrim music and crackling fire, no ads (10 hours)",
+  "place_name": "Snowhearth",
+  "intro_lines": [
+    "Welcome home to Snowhearth.",
+    "Sit by the fire while it snows."
+  ],
+  "weather_why": "his answer before the key art (a form, 2026-12-16)",
+  "movers_note": "Truman 2026-12-16: the game's own things in view, like the chests and brewing stands of the Minecraft videos, and one of them moving the way the game moves it, like the enchanting table's book: the arcane enchanter's runes and orb glowing, the alchemy lab's green bowl and its vapor, the cooking pot's steam, the hearth fire, candles, snow past the window and a dragon far off once a loop; the rolling cheese wheel is the signature detail (his pick)",
+  "fire_core_min": 0.75,
+  "fire_core_min_why": "the fire burns low under the hanging pot, so the bright center the core-flow measure watches is the glowing ember bed, which barely moves on a real fire either; its first four clips scored 0.79 to 1.35 against the default 1.6 while their flames changed shape every quarter second (looked at frame by frame, 2026-12-16); the center strip decides",
+  "status": "approved",
+  "publish": {
+    "recording_note": false,
+    "_why": "the fire is the same CC0 fireplace recording as the Enchanter's Tower's, and on that video (2026-11-24) and the hot spring (2026-11-15) Truman asked for his standard description, which he edits himself; finish_video adds no recording line and the upload notes point at the line about recordings (L228)"
+  },
+  "hero": "assets/keyart/skyrim-house-snow/hero_gpt-image-2_20261216-083534_1_bigwindowA.png",
+  "hero_note": "Truman's pick 2026-12-16: candidate 5 (gpt-image-2, the one that read like a real screenshot of the game) drawn again with its back wall opened by one big window (5A of two redraws), after he said 5 had too much interior and needed a bigger window or something outdoors; the vision model had suggested a glossy default-model render (hero_gpt-image-2-5-sunburst_20261216-083332_1.png)"
+}

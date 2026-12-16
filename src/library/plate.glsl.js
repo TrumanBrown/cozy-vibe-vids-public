@@ -75,7 +75,7 @@ uniform float uMoonCloud;
 uniform float uSurfOn;
 uniform vec4 uSurfW[4];
 uniform vec4 uSurfK, uSurfD;
-uniform int dbgMode;       // QA (params plate=water|off|raw|black): the masks, the sample offset, the raw plate, or black (layers alone)
+uniform int dbgMode;       // QA (params plate=water|off|raw|black|gray): the masks, the sample offset, the raw plate, black (layers alone), or mid gray (a layer drawn dark alone; white would bloom over it)
 varying vec2 vUv;
 const float TAU = 6.28318530718;
 
@@ -609,6 +609,7 @@ void main() {
   else if (dbgMode == 2) gl_FragColor = vec4(abs(off) * 300.0, float(rid) / 32.0, 1.0);
   else if (dbgMode == 3) gl_FragColor = vec4(texture2D(tPlate, uv).rgb, 1.0);
   else if (dbgMode == 4) gl_FragColor = vec4(0.0, 0.0, 0.0, 1.0);
+  else if (dbgMode == 5) gl_FragColor = vec4(0.5, 0.5, 0.5, 1.0);
 }`;
 
 export const plateVert = /* glsl */ `

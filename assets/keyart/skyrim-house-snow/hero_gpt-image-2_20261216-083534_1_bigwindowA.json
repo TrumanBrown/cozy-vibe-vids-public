@@ -1,0 +1,26 @@
+{
+  "src": "assets/keyart/skyrim-house-snow/hero_gpt-image-2_20261216-083534_1.png",
+  "tag": "bigwindowA",
+  "steps": [
+    {
+      "kind": "redraw",
+      "model": "gpt-image-2",
+      "prompt": "Draw this same picture again: the same small Nord player house of The Elder Scrolls V: Skyrim Special Edition at night, in the same in-game screenshot look (game textures that go a little soft and plain up close, plain square timber posts and beams, cream plaster walls between them, worn floor planks, warm firelight that falls off within a few meters into dark corners, muted and slightly desaturated color), from the same camera, with the same things in the same places: the rough gray fieldstone hearth at the left with the iron cooking pot hanging over its low fire, the scruffy brown dog curled up asleep on the bear pelt in front of it, the shelf with wheels of cheese and potion bottles, the iron-banded chest against the back wall, the game's alchemy lab and the game's arcane enchanter at the right with its dragon heads, its dripping candles, the horned skull holding the green orb and the cyan runes on its top, the iron candle chandelier, and the near table at the lower right with the horned iron helmet, the sweetroll on its plate, the gold septims, the cheese and the wicker-wrapped bottle. ONE CHANGE: the back wall is opened up by a much bigger window, about three times the size of the old one: one wide window of many small square panes of clear glass in a dark timber frame, reaching from just above the chest up to the ceiling beam and from the shelf to the alchemy lab, so a big part of the picture looks out on the snowy night. Through the glass: snow lying thick on a dark village lane and on the roofs of two Nord houses across it, long log houses on fieldstone with steep shingled roofs whose gable boards cross and rise into carved dragon heads, a few small warmly lit shuttered windows, dark pines and snowy mountains behind under low snow clouds, no moon. The air outside is clear: the falling snow is animated afterwards, so no snowflakes are painted in the air. Soft cool blue snow light from the windows falls across the chest and the floor near them; the hearth stays the main warm light. Keep the floor lane of bare planks between the near table and the back wall. No steam or smoke plumes drawn, no water drops, no people anywhere, no other animals besides the dog, no text, no letters, no user interface. It must look like a real screenshot of the game, never glossy AI fantasy art: no knotwork carved on the posts, no glints, no bloom halos, no magic particles in the air."
+    }
+  ],
+  "usage": {
+    "input_tokens": 2040,
+    "input_tokens_details": {
+      "image_tokens": 1508,
+      "text_tokens": 532
+    },
+    "output_tokens": 7370,
+    "output_tokens_details": {
+      "image_tokens": 7370,
+      "text_tokens": 0
+    },
+    "total_tokens": 9410
+  },
+  "made": "2026-12-16T09:24:07",
+  "note": "tools/keyart_revise.py --redraw: the whole picture drawn again with the source as its reference; nothing composited"
+}

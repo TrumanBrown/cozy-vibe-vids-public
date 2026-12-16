@@ -24,6 +24,7 @@ import io
 import json
 import os
 import pathlib
+import re
 import shutil
 import subprocess
 import sys
@@ -47,6 +48,10 @@ LOCAL_AZURE = ROOT / "config" / "azure.local.json"
 def find_account(rg):
     """(name, endpoint) of the AI Services account in the resource group, or None when the group or an account isn't
     there yet. Several stop the run: which one is this repo's is then the person's call (config/azure.local.json)."""
+    # az is az.cmd on Windows, so cmd.exe reads the line: only a name Azure itself allows goes on it (security review
+    # 2026-11-22)
+    if not re.fullmatch(r"[-\w.()]{1,90}", rg or ""):
+        raise SystemExit(f"{rg!r} isn't a resource group name Azure allows: fix resource_group in config/azure.json")
     try:
         r = subprocess.run([AZ, "cognitiveservices", "account", "list", "-g", rg, "-o", "json"],
                            capture_output=True, text=True, timeout=180)

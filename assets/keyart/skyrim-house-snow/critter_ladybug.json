@@ -1,0 +1,37 @@
+{
+ "creature": "ladybug",
+ "prompt": "A single a small red ladybug with black spots walking to the right, seen from the side and a little above, legs visible. Painted to match this art style: Style: a wide 16:9 in-game screenshot of The Elder Scrolls V: Skyrim Special Edition, taken in the game's free-camera photo mode with the whole interface hidden, inside one of the game's Nord player houses at night, the way a player standing in the room would see it. The room as the game's houses have it: dark timber posts and beams left plain and square, cream plaster walls between them, wide worn floor planks, a hearth of rough gray fieldstone, bear and wolf pelts on the floor, and the game's own clutter: wheels of cheese, sweetrolls, burlap sacks, wicker baskets, clay jugs, small potion bottles in red, blue and green, leather-bound books, gold septim coins, pale violet soul gems. Every piece of furniture is a solid, simple 3D game model standing on the floor. The game's own look without graphics mods: game textures that go a little soft and plain up close, simple geometry with straight edges, soft contact shadows, warm firelight and candlelight that fall off within a few meters, deep brown shadow in the corners and up in the rafters, cool blue snow light through the window. Muted, slightly desaturated color as the game has it: warm brown wood, gray stone and cream plaster in the firelight, slate blue night outside; besides the fire, the only saturated colors are the small magic glows of the crafting stations.. Lighting to match the scene: Real darkness: the hearth fire is the main light, warm and low from the left, falling off within a few meters; the chandelier's candles and the enchanter's candles add small warm pools; the enchanter's runes glow soft cyan and the alchemy lab's bowl soft green, each lighting only its own tabletop; cool blue snow light comes through the window; the corners and the rafters lie in deep shadow. The whole creature is in view, centered, with a little space around it. Transparent background, no ground, no shadow, no other objects, no text.",
+ "deployment": "gpt-image-2-5-sunburst",
+ "date": "2026-12-16",
+ "usage": {
+  "input_tokens": 457,
+  "input_tokens_details": {
+   "image_tokens": 0,
+   "text_tokens": 457
+  },
+  "output_tokens": 1756,
+  "output_tokens_details": {
+   "image_tokens": 1756,
+   "text_tokens": 0
+  },
+  "total_tokens": 2213
+ },
+ "size": [
+  1024,
+  1024
+ ],
+ "bbox": [
+  92,
+  255,
+  927,
+  769
+ ],
+ "foot_y": 735,
+ "front_x": 927,
+ "back_x": 92,
+ "shell_x": [
+  239,
+  729
+ ],
+ "lum": 0.2034
+}

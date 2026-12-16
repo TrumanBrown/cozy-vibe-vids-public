@@ -298,5 +298,36 @@ class CastRegion(unittest.TestCase):
         self.assertNotIn("Pacific Northwest", w["opening"])
 
 
+class PlaceWithAnApostrophe(unittest.TestCase):
+    """The Enchanter's Tower (2026-11-24): the slug rule turned the name into enchanter-s-tower and refused the model's
+    enchanters-tower-goldenhour, and the template called its golden hour a night (enchanter-s-tower-night)."""
+
+    def tower(self):
+        return finish({"place_name": "Enchanter's Tower", "time": "golden hour", "weather": "clear golden hour, the sun low over the lake",
+                       "setting": "an enchanter's study in a stone tower above a mountain lake"})
+
+    def test_an_apostrophe_is_dropped(self):
+        from cozy.publish.words import slugify
+        self.assertEqual(slugify("Enchanter's Tower"), "enchanters-tower")
+        self.assertEqual(slugify("Enchanter\u2019s Tower golden hour"), "enchanters-tower-golden-hour")
+        self.assertEqual(slugify("Moonvine Temple night"), "moonvine-temple-night")
+
+    def test_the_time_of_day_is_a_plain_word(self):
+        from cozy.publish.words import time_word
+        for t, w in (("golden hour", "evening"), ("dusk", "evening"), ("blue hour at dusk", "evening"), ("dawn", "morning"),
+                     ("spring morning", "morning"), ("afternoon", "day"), ("night", "night"), ("winter night", "night"), (None, "night")):
+            with self.subTest(t=t):
+                self.assertEqual(time_word(t), w)
+
+    def test_the_models_slug_and_the_template_pass(self):
+        f, fx = self.tower(), facts(NIGHT, P, P)
+        w = template_words(f, fx, None)
+        self.assertEqual(w["slug"], "enchanters-tower-evening")
+        self.assertEqual(w["titles"], ["4K clear evening at Enchanter's Tower with calm Minecraft music, no ads (10 hours)"])
+        self.assertEqual([p for p in word_problems(f, w, fx) if p[0] == "slug"], [])
+        self.assertEqual([p for p in word_problems(f, {**w, "slug": "enchanters-tower-goldenhour"}, fx) if p[0] == "slug"], [])
+        self.assertTrue([p for p in word_problems(f, {**w, "slug": "wizard-tower-goldenhour"}, fx) if p[0] == "slug"])
+
+
 if __name__ == "__main__":
     unittest.main()

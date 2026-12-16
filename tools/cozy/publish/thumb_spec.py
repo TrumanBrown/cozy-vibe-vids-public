@@ -12,6 +12,8 @@ from cozy.paths import config
 
 W, H = 3840, 2160
 BADGES_BOX = [0.0, 0.0, 0.32, 0.16]          # where the 4K / 10 HR tags sit (top left), kept clear of other text
+DURATION = [0.8, 0.86, 1.0, 1.0]             # where YouTube draws the duration (bottom right, as big as it gets on a phone)
+VIEW = ("glass", "water", "clouds", "sky")   # the view through a window, water and sky: never under a word (L250)
 HALO = [{"color": "#06040c", "blur": 0.22, "alpha": 0.75, "grow": 0.06}]   # a dark backing under neon (lessons L65)
 NEON = [("pink", "#fff3fb", "#ff3fa6"), ("cyan", "#effdff", "#33d6ff"), ("warm", "#fff6e8", "#ff8c1a"),
         ("violet", "#f6efff", "#b26bff"), ("green", "#effff4", "#3dff96")]
@@ -447,6 +449,163 @@ class ThumbSpec:
                "style": "sign", "box": {"fill": "#7a5230", "alpha": 1.0, "border": "#3a2414", "planks": 4, "pad": [3, 2], "hang": 0.26}}
         return {"name": name, "frame": self.frame, "zoom": 1.1, "center": [0.5, 0.45], "text": [top, sub]}
 
+    # -- the whole picture with few words. Truman on the Enchanter's Tower (2026-11-24, L250): more options, some showing
+    #    the full scene with less text, none of it over the pretty parts like the window; simpler ones, new themes. He
+    #    liked all six and picked room-now-playing. The words sit where the picture is plain (low on the floor, in black
+    #    bars or a small corner), never on the view (windows, water, sky), the fire, the pet or steam.
+
+    def room_clear(self, rect):
+        """What no word may cover in the variant's picture (rect): the pet, steam with its plume, the fire and the view."""
+        return self.avoid(rect) + [to_crop(g["bbox"], rect) for g in self.f.regions() if g["kind"] in VIEW]
+
+    @staticmethod
+    def spot(make, cands, clear, strict=True):
+        """make(x, y) -> (what to draw, its boxes) at the first candidate (x, y) whose boxes stay inside the frame and
+        cover none of clear. Returns (x, y, what, boxes); None when no candidate is clear (strict: the concept is
+        dropped rather than covering what it must not), else the candidate covering least."""
+        best = None
+        for x, y in cands:
+            what, boxes = make(x, y)
+            if (min(b[0] for b in boxes) < 0.005 or min(b[1] for b in boxes) < 0.005 or max(b[2] for b in boxes) > 0.995
+                    or max(b[3] for b in boxes) > 0.995):
+                continue
+            ov = max([overlap(b, a) for b in boxes for a in clear] or [0.0])
+            if ov <= 0.02:
+                return x, y, what, boxes
+            if best is None or ov < best[0]:
+                best = (ov, (x, y, what, boxes))
+        return None if strict or best is None else best[1]
+
+    def chip_row(self, items, x, y, px):
+        """A row of chips as thumbnail.py lays it out, and its box."""
+        row = {"x": round(x, 4), "y": round(y, 4), "px": px, "gap": 3, "items": items}
+        return row, [union([self.box(it) for it in self.T.expand_chips(row)])]
+
+    def small_badges(self, clear=(), px=12, y=0.035):
+        """4K and the length on small dark chips in the top left corner, or the top right when the left one covers
+        something to keep clear. Returns (the badges rows, their box)."""
+        items = [{"text": "4K", "style": "chip"}, {"text": self.hr, "style": "chip"}]
+        row, (b,) = self.chip_row(items, 0.025, y, px)
+        if clear and max(overlap(b, a) for a in clear) > 0.02:
+            row, (b,) = self.chip_row(items, 0.975 - (b[2] - b[0]), y, px)
+        return [row], b
+
+    def plain_tag(self):
+        return pixel_safe(self.long if self.music else self.w["weather_tag"])
+
+    def room_quiet(self, name, _):
+        """The whole picture and one small row of tags low on the left: 4K, the length and the music (or the weather)."""
+        clear = self.room_clear(crop_rect(1.0, [0.5, 0.5])) + [DURATION]
+        items = [{"text": "4K", "style": "chip"}, {"text": self.hr, "style": "chip"}, {"text": self.plain_tag(), "style": "chip"}]
+        got = self.spot(lambda x, y: self.chip_row(items, x, y, 12),
+                        [(x, y) for y in (0.94, 0.9, 0.86) for x in (0.03, 0.08, 0.15)] + [(x, 0.045) for x in (0.025, 0.3)], clear)
+        if got is None:
+            return None
+        return {"name": name, "frame": self.frame, "zoom": 1.0, "center": [0.5, 0.5], "badges": [], "chips": [got[2]]}
+
+    def room_name(self, name, _):
+        """The whole picture, the place's name in amber over the music tag low on the floor with a soft shade, and 4K and
+        the length small in a corner."""
+        rect, view = crop_rect(1.0, [0.5, 0.5]), self.view(1.0, [0.5, 0.5])
+        clear = self.room_clear(rect)
+        badges, bb = self.small_badges(clear)
+        nm = {"text": pixel_safe(self.w["name"]), "px": 21, "y": 0.5, "style": "amber"}
+        nm["px"] = self.px_fit(nm, 0.6, 21)
+        tag = self.pixel_tag(12, 0.5)
+
+        def make(x, y):
+            items = [{**nm, "x": x, "y": y}, {**tag, "x": x, "y": round(y + 0.085, 3)}]
+            return items, [self.box(it) for it in items]
+        cands = [(0.5, y) for y in (0.86, 0.83, 0.8, 0.77)] + [(x, y) for y in (0.86, 0.83) for x in (0.42, 0.58, 0.35, 0.65)]
+        got = self.spot(make, cands, clear + [DURATION, bb])
+        if got is None:
+            return None
+        v = {"name": name, "frame": self.frame, "zoom": 1.0, "center": [0.5, 0.5], "badges": badges, "text": got[2]}
+        self.shade(v, got[2], view, always=True)
+        return v
+
+    def room_now_playing(self, name, _):
+        """Minecraft's own Now Playing line (a jukebox shows it above the hotbar) naming the music, low on the floor over a
+        soft shade; 4K and the length small in a corner. Minecraft looks with music."""
+        if not self.music:
+            return None
+        clear = self.room_clear(crop_rect(1.0, [0.5, 0.5]))
+        badges, bb = self.small_badges(clear)
+        line = {"text": pixel_safe(f"Now Playing: {self.w['music_tag']}"), "px": 15, "y": 0.5, "style": "label",
+                "fill": "#8cf5a6", "fill2": "#8cf5a6", "shadow": "#0b1f10", "shadow_alpha": 1.0}
+        line["px"] = self.px_fit(line, 0.66, 15)
+
+        def make(x, y):
+            it = {**line, "x": x, "y": y}
+            return [it], [self.box(it)]
+        got = self.spot(make, [(x, y) for y in (0.905, 0.88, 0.85, 0.82) for x in (0.5, 0.47, 0.44, 0.4)], clear + [DURATION, bb])
+        if got is None:
+            return None
+        return {"name": name, "frame": self.frame, "zoom": 1.0, "center": [0.5, 0.5], "badges": badges,
+                "scrims": [self.scrim(got[3][0], 0.55)], "text": got[2]}
+
+    def room_tooltip(self, name, _):
+        """A Minecraft item tooltip on the floor: the place's name in aqua over the music in gray, in the game's dark box
+        with its purple ring and notched corners; 4K and the length small in a corner. Minecraft looks."""
+        px = 12
+        clear = self.room_clear(crop_rect(1.0, [0.5, 0.5]))
+        badges, bb = self.small_badges(clear)
+        t1, t2 = pixel_safe(self.w["name"]), self.plain_tag()
+        cols = max(self.pf.render(t, tracking=1, bold=False, italic=False, space=3).shape[1] for t in (t1, t2))
+        bw, bh = (cols + 12) * px / W, 29 * px / H            # 4 font pixels of padding, the ring and the dark edge each side
+        got = self.spot(lambda x, y: (None, [[x, y, x + bw, y + bh]]),
+                        [(x, y) for y in (0.815, 0.78, 0.74) for x in (0.1, 0.2, 0.04, 0.3)], clear + [DURATION, bb])
+        if got is None:
+            return None
+        x0, y0 = got[0], got[1]
+        x1, y1, dx, dy = x0 + bw, y0 + bh, 2 * px / W, 2 * px / H
+
+        def r4(v):
+            return round(v, 4)
+
+        def line(t, fill, shadow, rows):
+            return {"text": t, "px": px, "x": r4(x0 + 6 * px / W), "y": r4(y0 + rows * px / H), "align": "left", "style": "label",
+                    "fill": fill, "fill2": fill, "shadow": shadow, "shadow_alpha": 1.0}
+        return {"name": name, "frame": self.frame, "zoom": 1.0, "center": [0.5, 0.5], "badges": badges,
+                "panels": [{"x0": r4(x0), "y0": r4(y0), "x1": r4(x1), "y1": r4(y1), "fill": "#2c0f6e", "alpha": 0.94,
+                            "border": "#100010", "border_alpha": 0.94, "border_w": 1, "radius": 1, "cell": px},
+                           {"x0": r4(x0 + dx), "y0": r4(y0 + dy), "x1": r4(x1 - dx), "y1": r4(y1 - dy), "fill": "#100010",
+                            "alpha": 0.96, "radius": 0, "cell": px}],
+                "text": [line(t1, "#55ffff", "#153f3f", 7.5), line(t2, "#c8c8c8", "#323232", 19.5)]}
+
+    def room_letterbox(self, name, _):
+        """The picture between black bars with every word in the bars: 4K and the length top left, the music top right,
+        the place's name centered below. The band between the bars keeps the view and the pet in sight."""
+        keep = [g["bbox"] for g in self.f.regions() if g["kind"] in VIEW + ("pet",)]
+        cy = 0.5
+        if keep:
+            top, bot = min(b[1] for b in keep), max(b[3] for b in keep)
+            cy = (top + bot) / 2 if bot - top <= 0.8 else top + 0.4        # too tall for the band: keep the top
+        tag = {"text": self.plain_tag(), "px": 12, "x": 0.975, "y": 0.05, "align": "right", "style": "label", "bold": True,
+               "fill": "#ffd88a", "fill2": "#ffd88a"}
+        tag["px"] = self.px_fit(tag, 0.6, 12)
+        nm = {"text": pixel_safe(self.w["name"]), "px": 15, "x": 0.5, "y": 0.95, "style": "label", "fill": "#f3e6cf", "fill2": "#f3e6cf"}
+        nm["px"] = self.px_fit(nm, 0.6, 15)
+        return {"name": name, "frame": self.frame, "zoom": 1.0, "center": [0.5, round(min(max(cy, 0.4), 0.6), 3)],
+                "mat": {"color": "#060508", "margin": [0, 0.1, 0, 0.1], "edge": 0}, "badges": self.small_badges(y=0.05)[0],
+                "text": [tag, nm]}
+
+    def window_view(self, name, _):
+        """Closer on the biggest window, its top just inside the frame and a little of the room under it, with only 4K and
+        the length small in a top corner beside it: what stands in front of a window is usually the scene's heart (the
+        tower's floating book and enchanting table), and the regions don't mark it."""
+        gl = [g for g in self.f.regions() if g["kind"] == "glass"]
+        if not gl:
+            return None
+        x0, y0, x1, y1 = max(gl, key=lambda g: g.get("area", 0))["bbox"]
+        zoom = min(1 / (y1 - y0 + 0.06), 1 / (1.9 * (x1 - x0)), 2.5)
+        if zoom < 1.25:                                      # the window already fills the frame: the room concepts show it
+            return None
+        c = 1 / zoom
+        center = [round(min(max((x0 + x1) / 2, c / 2), 1 - c / 2), 4), round(min(max(y0 - 0.002 + c / 2, c / 2), 1 - c / 2), 4)]
+        badges, _ = self.small_badges(self.room_clear(crop_rect(zoom, center)), px=15, y=0.05)
+        return {"name": name, "frame": self.frame, "zoom": round(zoom, 3), "center": center, "badges": badges}
+
     # -- painterly concepts, for looks painted by hand (config/aesthetics.json thumb.painterly). Truman on the Burdock
     #    Shelter's first set (2026-10-26, L160): they needed more variety and still defaulted to blocky, similar text; a
     #    nature look in a pastel, painted style needs thumbnails to match. No pixel letters
@@ -791,8 +950,12 @@ class ThumbSpec:
         trio = [n for n in self.p["trio"] if n in names]
         trio += [n for n in names if n not in trio][:3 - len(trio)]
         th = self.f.look.get("thumb") or {}
-        look = ("The others are pixel concepts too (a pixel look)." if self.p["pixel_look"] else
-                f"Then concepts in the look's fonts ({', '.join(th.get('fonts', []))}) and motifs, and more pixel options last.")
+        look = ("The others are pixel concepts too (a pixel look): the whole picture with few words, kept off the view, the "
+                "fire and the pet (room-*, window-view; Truman 2026-11-24, L250), then the place card, the polaroid and the "
+                "sign." if self.p["pixel_look"] else
+                "Then the whole picture with few words in pixel letters, kept off the view, the fire and the pet (room-*, "
+                "window-view; Truman 2026-11-24, L250), concepts in the look's fonts "
+                f"({', '.join(th.get('fonts', []))}) and motifs, and more pixel options last.")
         first = (f"First and suggested: {names[0]}, the channel's pixel concept Truman picked on both published videos "
                  f"(a big {self.p['hero']['name'].replace('_', ' ')} with the place name and the music tag). {look} ")
         if th.get("painterly"):

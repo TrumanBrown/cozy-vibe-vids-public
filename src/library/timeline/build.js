@@ -98,7 +98,7 @@ function wrapRepair(B, P, spec) {
   const drop = (type) => { dropped[type] = (dropped[type] ?? 0) + 1; };
   // how long a one-at-a-time event occupies its place, and the gap after it
   const busyEnd = (e) => e.t + (e.dur ?? 0) + (e.type === 'ant' && e.n > 1 ? 40 : 0);
-  const excl = { ant: 20, boat: 10, critter: 120, moth: 10, lantern: 60, heron: 60, train: 60, petact: 30, frog: 10, rabbit: 10 };
+  const excl = { ant: 20, boat: 10, critter: 120, moth: 10, lantern: 60, heron: 60, train: 60, petact: 30, frog: 10, rabbit: 10, cheese: 10 };
   const key = (e) => (e.type === 'critter' ? `critter${e.track ?? 0}` : e.type);
   // The opening wins where a stream asks for it (`keepFirst`, set by autopilot's setup for new scenes; approved scenes keep
   // their timelines): a one-at-a-time stream whose period's own last visits would crowd its opening visit loses those

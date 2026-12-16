@@ -60,6 +60,7 @@ def lint(scene):
     _lint_moth(out, layers, ev)
     _lint_moon(out, spec, pd)
     _lint_far_view(out, regs, pd)
+    _lint_recorded_bed(out, spec)
     _lint_mist_outlines(out, spec, regs)
     _lint_runoff(out, spec, pd, layers)
     _lint_straight_lines(out, scene, plate, pd, layers)
@@ -247,6 +248,26 @@ def _lint_far_view(out, regs, pd):
                     "SAM took what stands around the sky (a window's frame), and maybe the window's trace too. Trace the view "
                     "again (SAM from points in the sky, negative points on the frame) into hand.json, as the Enchanter's "
                     "Tower's arch was"))
+
+
+def _lint_recorded_bed(out, spec):
+    """L249: a bed whose main sound is one close recording (the hot spring's spout, a fire played from a recording) sits
+    well under the music. L221 said to start such a bed at audio.music.ambience_db -9 (the spout at the default -2 was far
+    too loud), but nothing checked it, and the Enchanter's Tower's recorded fire was offered to Truman at -2 again: it
+    sounded right next to him, and he picked -13 (2026-11-24)."""
+    from cozy.audio.ambience import bed_layers, make_cfg
+    a = spec.get("audio") or {}
+    if not a:
+        return
+    _, extra = bed_layers(make_cfg({"audio": a}))
+    what = "the spout" if "spout" in extra else "the fire" if "fire" in extra and a.get("fire_style") == "recording" else None
+    if not what:
+        return
+    db = float((a.get("music") or {}).get("ambience_db", -2.0))
+    ok = db <= -9
+    out.append(("L249", ok, f"the recorded bed ({what}) sits under the music at audio.music.ambience_db {db:g}" if ok else
+                f"the bed is one close recording ({what}) at audio.music.ambience_db {db:g}: it sounds right next to the camera. "
+                "Start at -9 or lower (L221, L249) and let him pick the level by ear (tools/audio_options.py)"))
 
 
 def _lint_moth(out, layers, ev):
@@ -555,13 +576,19 @@ def timeline(scene):
     return json.loads((ROOT / "out" / scene / "review_timeline.json").read_text(encoding="utf-8"))
 
 
-LAYER_EVENTS = ("moth", "perch", "ant", "critter", "fish", "birds", "dragon", "ghast", "boat", "heron")
+LAYER_EVENTS = ("moth", "perch", "ant", "critter", "fish", "birds", "dragon", "ghast", "cheese", "boat", "heron")
+# layers drawn dark against what is behind them: alone on black they are dark by design, so they are drawn alone on mid
+# gray (white blooms over them) and must cover a real share of what their size covers. The Skyrim house's dragon, hidden
+# by the depth through a window, showed 34 px of a 94 px wingspan; its brightest pixel on black was the same whether it
+# was hidden or not (2026-12-16, L257)
+DARK_LAYERS = {"dragon"}
 
 
 def layers_draw(scene, rd):
     """Every event layer draws something: the layer alone on black (`--params only=<layer>,plate=black`) at a moment
     inside its first event in the render's window. The farm porch's moth was placed, scheduled and hidden everywhere
-    by the indoors mask, and no other check saw it (2026-10-21). Returns [(layer, ok, message)]."""
+    by the indoors mask, and no other check saw it (2026-10-21). A dark layer (DARK_LAYERS) is drawn alone on gray
+    and must cover at least 0.03 of its wingspan squared. Returns [(layer, ok, message)]."""
     import numpy as np
     from PIL import Image
     spec = json.loads((ROOT / "scenes" / scene / "scene.json").read_text(encoding="utf-8"))
@@ -581,9 +608,26 @@ def layers_draw(scene, rd):
         d = float(e.get("dur", 0) or 0)
         ts = [min(max(e["t"] + f * d, r0 + 0.5), r1 - 0.5) for f in (0.3, 0.5, 0.7)] if d else [e["t"] + 0.5]
         frames = sorted({int(round(t * fps)) for t in ts})
+        dark = kind in DARK_LAYERS and e.get("span")
         r = subprocess.run(["node", str(ROOT / "src" / "cli.mjs"), "still", f"scenes/{scene}", "--frames", ",".join(map(str, frames)),
-                            "--width", "1920", "--height", "1080", "--params", f"only={kind},plate=black", "--out", str(out_dir)],
+                            "--width", "1920", "--height", "1080", "--params", f"only={kind},plate={'gray' if dark else 'black'}",
+                            "--out", str(out_dir)],
                            capture_output=True, text=True, cwd=ROOT)
+        if dark:
+            # its covered area at 1080p (darker than 3/4 of the gray around it) against its wingspan's: a pass covers
+            # about 0.13 of it
+            need = 0.03 * (float(e["span"]) * 1920 / 3840) ** 2
+            area = 0
+            for f in frames:
+                p = out_dir / f"{scene}_1920x1080_f{f:06d}.png"
+                if p.exists():
+                    g = np.asarray(Image.open(p).convert("L"), np.float32)
+                    area = max(area, int((g < 0.75 * np.median(g)).sum()))
+            ok = r.returncode == 0 and area >= need
+            out.append((kind, ok, f"{kind} at {e['t']:.0f} s: covers {area} px alone on gray (at least {need:.0f})" if ok else
+                        f"{kind} covers only {area} px at {', '.join(f'{t:.0f}' for t in ts)} s alone on gray (at least {need:.0f} "
+                        "for its size): hidden? check its masks (lights.png, depth, its `behind` regions) and its way"))
+            continue
         peak = 0.0
         for f in frames:
             p = out_dir / f"{scene}_1920x1080_f{f:06d}.png"

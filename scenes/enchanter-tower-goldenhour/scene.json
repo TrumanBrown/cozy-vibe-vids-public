@@ -534,8 +534,12 @@
       "order": "smooth",
       "body_db": 6,
       "crossfade": 8,
-      "fit": true
-    }
+      "fit": true,
+      "ambience_db": -13,
+      "_ambience_db": "Truman 2026-11-24 (E2): the fire about 16 dB under the music; at the default -2 it sounded right next to him"
+    },
+    "fire_style": "recording",
+    "_fire_style": "Truman 2026-11-24: the synthesized crackle sounded a bit high and not natural; of five options he picked the CC0 fireplace recording (E), then, as heard across the room, about 16 dB under the music (E2 of three levels)"
   },
   "intro": {
     "lines": [

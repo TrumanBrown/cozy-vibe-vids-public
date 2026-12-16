@@ -1,0 +1,77 @@
+{
+ "source": "out/enchanter-tower-goldenhour/render/sample_v2 (approved 2026-11-24)",
+ "refs": {
+  "keyart__key_art": {
+   "file": "keyart__key_art.jpg",
+   "label": "key art",
+   "lessons": [
+    "L03",
+    "L06",
+    "L07",
+    "L60",
+    "L71"
+   ],
+   "render": "C:\\dev\\cozy-vibe-vids\\out\\enchanter-tower-goldenhour\\render\\sample_v2",
+   "note": "Truman approved sample v2 on 2026-11-24: the video looked great; before the 10 hours the fire became a CC0 fireplace recording heard across the room"
+  },
+  "pet_dry": {
+   "file": "pet_dry.jpg",
+   "label": "the pet (sleeping fox)",
+   "lessons": [
+    "L10",
+    "L19",
+    "L31"
+   ],
+   "render": "C:\\dev\\cozy-vibe-vids\\out\\enchanter-tower-goldenhour\\render\\sample_v2",
+   "note": "Truman approved sample v2 on 2026-11-24: the video looked great; before the 10 hours the fire became a CC0 fireplace recording heard across the room"
+  },
+  "intro_title": {
+   "file": "intro_title.jpg",
+   "label": "the opening line",
+   "lessons": [
+    "L04",
+    "L55"
+   ],
+   "render": "C:\\dev\\cozy-vibe-vids\\out\\enchanter-tower-goldenhour\\render\\sample_v2",
+   "note": "Truman approved sample v2 on 2026-11-24: the video looked great; before the 10 hours the fire became a CC0 fireplace recording heard across the room"
+  },
+  "events__event__critter": {
+   "file": "events__event__critter.jpg",
+   "label": "event: critter",
+   "lessons": [
+    "L16",
+    "L20",
+    "L23",
+    "L28",
+    "L40",
+    "L41",
+    "L42",
+    "L49",
+    "L181",
+    "L182",
+    "L185"
+   ],
+   "render": "C:\\dev\\cozy-vibe-vids\\out\\enchanter-tower-goldenhour\\render\\sample_v2",
+   "note": "Truman approved sample v2 on 2026-11-24: the video looked great; before the 10 hours the fire became a CC0 fireplace recording heard across the room"
+  },
+  "events__event__ghast": {
+   "file": "events__event__ghast.jpg",
+   "label": "event: ghast",
+   "lessons": [
+    "L16",
+    "L20",
+    "L23",
+    "L28",
+    "L40",
+    "L41",
+    "L42",
+    "L49",
+    "L181",
+    "L182",
+    "L185"
+   ],
+   "render": "C:\\dev\\cozy-vibe-vids\\out\\enchanter-tower-goldenhour\\render\\sample_v2",
+   "note": "Truman approved sample v2 on 2026-11-24: the video looked great; before the 10 hours the fire became a CC0 fireplace recording heard across the room"
+  }
+ }
+}

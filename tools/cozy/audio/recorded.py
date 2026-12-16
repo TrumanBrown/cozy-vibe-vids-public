@@ -1,7 +1,8 @@
 """Ambience layers played from a recording, not synthesized (2026-11-12). The hot spring's spout is a CC0 recording of
 water pouring into a pool: water made from noise alone read to the audio model as rain, waves, fireworks or footsteps,
 and synthesized bubbles read as cartoony to Truman (lessons L130, L132, L212), so the pour that carries the scene is
-real water. Each recording is cut into seamless loops once, and a block reads them at its absolute samples by modulo:
+real water. A fire can be a recording too (scene audio fire_style "recording", 2026-11-24). Each recording is cut into
+seamless loops once, and a block reads them at its absolute samples by modulo:
 a 15 s block stays a pure function of its time, the same rendered alone or in any order.
 
   RECORDINGS                 layer -> its recording (assets/audio/, with a sidecar and a ledger row) and how it plays
@@ -31,6 +32,15 @@ RECORDINGS = {
               "eq": [[20, -50], [60, -30], [110, -14], [160, -5], [220, 0], [500, 4], [900, 3], [1600, 0], [3000, -2], [6000, -5],
                      [10000, -8], [22000, -12]],
               "peak_db": 15.0, "pan": 0.45, "width": 0.15},
+    # a wood fire in a fireplace (Freesound 875072, CC0, its high-quality preview), the fire_style "recording" option
+    # (2026-11-24). Recorded close up, so as heard across a room (Truman picked it, but it sounded right next to him):
+    # the close-up low end under 250 Hz cut, the top softened from 3 kHz, the image narrow, and more of it in the room's
+    # reverb (ambience.py). Loops of about half a minute, so no crackle comes back within one
+    "fire_rec": {"path": "assets/audio/ambience/fireplace_ganilder.ogg", "sha1": "1fb21678c1cd64f26fe7f966d0803e1f59deb642",
+                 "clean": [1.0, 83.0], "loops": [[31.0, 37.0], [26.0, 32.0]], "xf": 2.0,
+                 "eq": [[20, -40], [50, -24], [90, -11], [140, -5], [220, -1.5], [400, 0], [1200, 0], [3000, -1.5], [5000, -4],
+                        [8000, -7], [12000, -11], [16000, -15], [22000, -22]],
+                 "peak_db": 15.0, "pan": 0.5, "width": 0.07},
 }
 
 

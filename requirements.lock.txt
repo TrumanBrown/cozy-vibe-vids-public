@@ -13,6 +13,8 @@
 # GHSA-xmj3-9gf7-h52w, setuptools' own legacy wheel installs) and torch 2.11 (GHSA-rrmf-rvhw-rf47, torch.jit.script)
 # are dismissed as not reachable: nothing here builds an sdist, installs through setuptools or calls torch.jit. They
 # clear with torch 2.13 and setuptools 84.1, planned after the Enchanter's Tower's 10 h, with the goldens recorded again.
+# 2026-12-16: filelock 4.6.1 (the public copy's 30 Dependabot alerts on 4.2.4, all fixed by 4.3.0); it only locks the
+# model caches for torch, huggingface_hub and diffusers, so no picture or sound can change.
 accelerate==1.15.0
 annotated-doc==0.0.5
 anyio==4.15.1
@@ -21,7 +23,7 @@ charset-normalizer==3.5.2
 click==8.5.0
 colorama==0.4.6
 diffusers==0.41.0
-filelock==4.2.4
+filelock==4.6.1
 fsspec==2026.7.0
 ftfy==6.3.1
 h11==0.16.0

@@ -14,6 +14,8 @@ The spec (assets/publish/<scene>.json):
   blurb                  default: assets/publish/description_blurb.txt (his own paragraphs, the same on every video);
                          a list of lines replaces it for one video (e.g. a scene without thunder), false leaves it out
   hashtags, tags, category, draft_text (true while the wording is a placeholder)
+  notes                  lines for him at the top of the README (finish_video: his standard description kept with a
+                         recording or a game's sound in the mix, and the line he may want to edit)
   ai_use                 YouTube's "AI use" answer for the README; Yes by default when a track's sidecar says
                          ai_made, and it can't be false then (YouTube lists AI generated music for disclosure);
                          ai_use_why gives the README's reason either way (the default No reason says the scene is
@@ -21,7 +23,7 @@ The spec (assets/publish/<scene>.json):
   published              {url, date} once it is live (the live text is recorded in docs/records/<slug>/published.md)
 
 upload/<slug>/
-  README.md               what to do in YouTube Studio, in order, with every setting
+  README.md               what to do in YouTube Studio, in order, with every setting; README.html is the same as a page
   <slug>_<len>_<res>.mp4  the video: a hard link to the master (no extra disk space)
   thumbnail.jpg           the suggested thumbnail, 3840x2160; thumbnail_1280.jpg is under 2 MB, for phones
   thumbnail-options/      every variant (4K), preview.png (YouTube's sizes), feed_compare.png (among others, when made)
@@ -122,6 +124,7 @@ def main():
     readme = _readme_text(S, spec_rel, draft, vname, length, vs, fps, gb, where, opt_list, feed, tags, credits_row, channel, hours_up,
                           compare, ai_line, chapters, tags_line, money, claims)
     (pkg / "README.md").write_text(readme, encoding="utf-8")
+    (pkg / "README.html").write_text(readme_html(readme, f"Upload: {S['name']}"), encoding="utf-8")
 
     print(f"upload package: {pkg}")
     print(f"  video      {vname} ({gb:.1f} GB, {'hard link' if linked else 'NOT linked, see video_location.txt'})")
@@ -365,6 +368,7 @@ def _readme_files(S, spec_path, video, vs, names, opts, linked):
     feed = ", `feed_compare.png` among other channels' thumbnails" if (opts / "feed_compare.png").exists() else ""
     draft = (f"\n> **The title and description are plain drafts** until the language skills arrive. Edit them in "
              f"`{spec_rel}` and re-run the tool, or edit the .txt files here.\n") if S.get("draft_text") else ""
+    draft += "".join(f"\n> {n}\n" for n in S.get("notes") or [])
     where = (f"A hard link to the master in `{S['render']}`: it takes no extra disk space, and deleting either "
              f"copy leaves the other." if linked else "Not linked (different drive): `video_location.txt` has the path.")
     compare = (" Test & compare (needs advanced features): " + ", ".join(f"`{n}`" for n in tc)
@@ -436,6 +440,86 @@ Everything YouTube Studio needs is in this folder. Made {datetime.date.today().i
 6. Afterwards: put the link in `docs/STATUS.md`. The old test folders and `seg/` listed there can then be deleted.
 """
     return readme
+
+
+def readme_html(md, title):
+    """README.md as a page he can open (his standing rule: a document he reads gets an HTML version too; the Yuzu Spring's
+    and the Skyrim folders' copies were made by hand). Only what the README uses: headings, paragraphs, the quoted notes,
+    the table of files and the nested numbered steps, with bold and code."""
+    import html as H
+
+    def inline(s):
+        s = re.sub(r"`([^`]+)`", r"<code>\1</code>", H.escape(s, quote=False))
+        return re.sub(r"\*\*(.+?)\*\*", r"<strong>\1</strong>", s)
+
+    def cells(line):
+        return [c.strip() for c in line.strip().strip("|").split("|")]
+
+    out, lists, para, quote = [], [], [], []
+
+    def flush():
+        if para:
+            out.append(f"<p>{inline(' '.join(para))}</p>")
+            para.clear()
+        if quote:
+            out.append(f"<blockquote><p>{inline(' '.join(quote))}</p></blockquote>")
+            quote.clear()
+
+    def close(to=-1):
+        while lists and lists[-1][0] > to:
+            out[-1] += f"</li></{lists.pop()[1]}>"
+
+    lines, i = md.split("\n"), 0
+    while i < len(lines):
+        line = lines[i]
+        item = re.fullmatch(r"( *)(?:(\d+)\.|-) (.*)", line)
+        if item:
+            flush()
+            ind, num = len(item.group(1)), item.group(2)
+            close(ind)
+            if lists and lists[-1][0] == ind:
+                out[-1] += "</li>"
+            else:
+                out.append(f'<ol start="{num}">' if num not in (None, "1") else "<ol>" if num else "<ul>")
+                lists.append((ind, "ol" if num else "ul"))
+            out.append(f"<li>{inline(item.group(3))}")
+        elif lists and line.startswith(" ") and line.strip():
+            out[-1] += " " + inline(line.strip())
+        else:
+            close()
+            head = re.fullmatch(r"(#{1,6}) (.*)", line)
+            if line.startswith("|") and i + 1 < len(lines) and re.fullmatch(r"\|[-:| ]+\|", lines[i + 1].strip()):
+                flush()
+                out.append("<table><thead><tr>" + "".join(f"<th>{inline(c)}</th>" for c in cells(line)) + "</tr></thead><tbody>")
+                i += 2
+                while i < len(lines) and lines[i].startswith("|"):
+                    out.append("<tr>" + "".join(f"<td>{inline(c)}</td>" for c in cells(lines[i])) + "</tr>")
+                    i += 1
+                out.append("</tbody></table>")
+                continue
+            if head:
+                flush()
+                out.append(f"<h{len(head.group(1))}>{inline(head.group(2))}</h{len(head.group(1))}>")
+            elif line.startswith(">"):
+                if para:
+                    flush()
+                quote.append(line[1:].strip())
+            elif line.strip():
+                if quote:
+                    flush()
+                para.append(line.strip())
+            else:
+                flush()
+        i += 1
+    close()
+    flush()
+    css = ("body{font:16px/1.5 Segoe UI,system-ui,sans-serif;max-width:60rem;margin:2rem auto;padding:0 1rem;color:#222}"
+           "table{border-collapse:collapse;margin:1rem 0}th,td{border:1px solid #ccc;padding:.4rem .6rem;text-align:left;"
+           "vertical-align:top}th{background:#f3f3f3}code{background:#f3f3f3;padding:0 .25rem;border-radius:3px;"
+           "overflow-wrap:anywhere}li{margin:.25rem 0}blockquote{margin:1rem 0;padding:.25rem 1rem;border-left:4px solid "
+           "#d9a441;background:#fdf6e7}")
+    return (f'<!doctype html>\n<html lang="en"><head><meta charset="utf-8"><title>{H.escape(title)}</title>'
+            f"<style>{css}</style></head><body>\n" + "\n".join(out) + "\n</body></html>\n")
 
 
 if __name__ == "__main__":

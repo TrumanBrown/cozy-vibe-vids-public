@@ -42,6 +42,7 @@ const every = {
   petAct: { perHour: 3, acts: [{ name: 'stretch' }] }, pet: { ear: 4, tail: 3, sigh: 5, thunderEar: 0.7 },
   frog: { perHour: 4, enter: [[-0.06, 0.93]], exit: [[1.06, 0.93]], spots: [[0.5, 0.9]] }, surf: { perHour: 330 },
   rabbit: { perHour: 4, enter: [[-0.06, 0.93]], exit: [[1.06, 0.93]], spots: [[0.5, 0.9]] },
+  cheese: { perHour: 3, ways: [[[0.61, 0.565], [0.45, 0.598], [0.235, 0.565]]] },
   lights: {}, windows: { pass: 5 },
 };
 const can = new Set();

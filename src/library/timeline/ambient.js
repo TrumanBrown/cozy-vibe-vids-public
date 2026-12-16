@@ -1,6 +1,6 @@
 // The ambient event streams (ambientEvents): fish, gusts, distant lightning, region dips, cars, embers, stars, birds,
-// critters, ants, perched birds, boats as traffic, moths, pet acts, frogs (timeline/frog.js), rabbits (timeline/rabbit.js) and the
-// surf's waves. One function each, run
+// critters, ants, perched birds, boats as traffic, moths, pet acts, frogs (timeline/frog.js), rabbits (timeline/rabbit.js), the
+// surf's waves, a dragon, a ghast and a rolling cheese wheel (timeline/cheese.js). One function each, run
 // in the order of STREAMS, which is the order their events have in the timeline.
 
 import { mulberry32, hashStr, r3, calibrated } from './random.js';
@@ -8,6 +8,7 @@ import { SPEED_OF_SOUND } from './lightning.js';
 import { lanternDips } from './lights.js';
 import { frogs } from './frog.js';
 import { rabbits } from './rabbit.js';
+import { cheeses } from './cheese.js';
 
 // Ambient events: frequent, small, allowed to overlap the spotlight ones (but not cluttering them).
 //   fish      a fish rising: splash + expanding rings at a point on open water (screen zones [x0, y0, x1, y1, weight]);
@@ -489,7 +490,10 @@ function surf({ spec, seed, duration, out }) {
 }
 
 // A dragon far off crossing the sky (dragon.js): rare, slow, silent. rows: [y0, y1] the heights its way runs between
-// (image y); from: [left x, right x], the far ends of its way, out of sight (behind the porch's posts, past the frame).
+// (image y); from: [left x, right x], the far ends of its way, out of sight (behind the porch's posts, past the frame);
+// arc: [min, max] how far its way bows up in the middle (image heights): seen through one row of window panes, the
+// default's 0.04 carried it up behind the window's top beam (the Skyrim house, 2026-12-16); glide: [min, max] s between
+// its bouts of beats (dragon.js dragonWings, 5-11), copied onto each pass.
 function dragon({ spec, stream }) {
   const Dg = spec?.dragon;
   if (!Dg?.perHour) return;
@@ -497,12 +501,13 @@ function dragon({ spec, stream }) {
   const [fx0, fx1] = Dg.from ?? [-0.08, 1.08];
   const [d0, d1] = Dg.dur ?? [28, 38];
   const [s0, s1] = Dg.span ?? [130, 170];
+  const [a0, a1] = Dg.arc ?? [0.01, 0.04];
   stream('dragon', Dg, (r, t) => {
     const U = (a, b) => a + (b - a) * r();
     const ltr = r() < 0.5;
     const ya = U(by0, by1), yb = U(by0, by1);
     return { type: 'dragon', t: r3(t), dur: r3(U(d0, d1)), x0: ltr ? fx0 : fx1, y0: r3(ya), x1: ltr ? fx1 : fx0, y1: r3(yb),
-      arc: r3(U(0.01, 0.04)), span: r3(U(s0, s1)), seed: Math.floor(r() * 2147483647) };
+      arc: r3(U(a0, a1)), span: r3(U(s0, s1)), seed: Math.floor(r() * 2147483647), ...(Dg.glide ? { glide: Dg.glide } : {}) };
   });
 }
 
@@ -527,4 +532,4 @@ function ghast({ spec, stream }) {
 }
 
 const STREAMS = [fish, flurry, farflash, neon, gutter, car, ember, star, birds, critters, ants, perches, boatTraffic, moth, petActs, frogs, surf,
-  rabbits, dragon, ghast];
+  rabbits, dragon, ghast, cheeses];

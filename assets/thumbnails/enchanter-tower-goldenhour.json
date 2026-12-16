@@ -1,0 +1,502 @@
+{
+ "_note": "Made by tools/finish_video.py on 2026-11-24. Frame 36570: the fullest second of the window's busiest minute (0:00 into the window). First and suggested: pixel-fox, the channel's pixel concept Truman picked on both published videos (a big sleeping fox with the place name and the music tag). The others are pixel concepts too (a pixel look). Every one says 4K and the length. Text colors and shades were chosen against what's behind each line (lessons L65). Edit freely: the tool never overwrites this spec. 2026-11-24: Truman asked for more options that show the full scene with less text, none of it over the pretty parts like the window. Six were added by hand (room-*, window-view: words on the floor, in black bars or a small corner, the happy ghast hovering in the window at frame 38695 in four of them). He picked room-now-playing and liked all six (lessons L250).",
+ "_finish": {
+  "suggested": "room-now-playing",
+  "test_and_compare": [
+   "room-now-playing",
+   "room-name",
+   "window-view"
+  ],
+  "frame": 36570,
+  "hero": "sleeping_fox",
+  "measured": [
+   "pixel-fox: behind \"Enchanter's Tower\" brightness 0.48 (80th percentile 0.65), hue 29, shaded",
+   "pixel-place-card: behind \"Enchanter's Tower\" brightness 0.49 (80th percentile 0.84), hue 28, shaded"
+  ]
+ },
+ "scene": "scenes/enchanter-tower-goldenhour",
+ "out": "out/enchanter-tower-goldenhour/thumbnails",
+ "badges": [
+  {
+   "x": 0.04,
+   "y": 0.085,
+   "px": 21,
+   "gap": 3,
+   "items": [
+    {
+     "text": "4K",
+     "style": "chip"
+    },
+    {
+     "text": "10 HR",
+     "style": "chip"
+    }
+   ]
+  }
+ ],
+ "variants": [
+  {
+   "name": "room-now-playing",
+   "frame": 36570,
+   "zoom": 1.0,
+   "center": [
+    0.5,
+    0.5
+   ],
+   "badges": [
+    {
+     "x": 0.025,
+     "y": 0.035,
+     "px": 12,
+     "gap": 3,
+     "items": [
+      {
+       "text": "4K",
+       "style": "chip"
+      },
+      {
+       "text": "10 HR",
+       "style": "chip"
+      }
+     ]
+    }
+   ],
+   "scrims": [
+    {
+     "x": 0.47,
+     "y": 0.905,
+     "rx": 0.37,
+     "ry": 0.065,
+     "alpha": 0.55
+    }
+   ],
+   "text": [
+    {
+     "text": "Now Playing: calm minecraft music",
+     "px": 15,
+     "x": 0.47,
+     "y": 0.905,
+     "style": "label",
+     "fill": "#8cf5a6",
+     "fill2": "#8cf5a6",
+     "shadow": "#0b1f10",
+     "shadow_alpha": 1.0
+    }
+   ]
+  },
+  {
+   "name": "room-name",
+   "frame": 38695,
+   "zoom": 1.0,
+   "center": [
+    0.5,
+    0.5
+   ],
+   "badges": [
+    {
+     "x": 0.025,
+     "y": 0.035,
+     "px": 12,
+     "gap": 3,
+     "items": [
+      {
+       "text": "4K",
+       "style": "chip"
+      },
+      {
+       "text": "10 HR",
+       "style": "chip"
+      }
+     ]
+    }
+   ],
+   "scrims": [
+    {
+     "x": 0.5,
+     "y": 0.895,
+     "rx": 0.34,
+     "ry": 0.095,
+     "alpha": 0.55
+    }
+   ],
+   "text": [
+    {
+     "text": "Enchanter's Tower",
+     "px": 21,
+     "x": 0.5,
+     "y": 0.86,
+     "style": "amber"
+    },
+    {
+     "text": "calm minecraft music",
+     "px": 12,
+     "x": 0.5,
+     "y": 0.945,
+     "style": "badge"
+    }
+   ]
+  },
+  {
+   "name": "window-view",
+   "frame": 38695,
+   "zoom": 1.55,
+   "center": [
+    0.51,
+    0.355
+   ],
+   "badges": [
+    {
+     "x": 0.025,
+     "y": 0.05,
+     "px": 15,
+     "gap": 3,
+     "items": [
+      {
+       "text": "4K",
+       "style": "chip"
+      },
+      {
+       "text": "10 HR",
+       "style": "chip"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "room-quiet",
+   "frame": 38695,
+   "zoom": 1.0,
+   "center": [
+    0.5,
+    0.5
+   ],
+   "badges": [],
+   "chips": [
+    {
+     "x": 0.03,
+     "y": 0.94,
+     "px": 12,
+     "gap": 3,
+     "items": [
+      {
+       "text": "4K",
+       "style": "chip"
+      },
+      {
+       "text": "10 HR",
+       "style": "chip"
+      },
+      {
+       "text": "calm minecraft music",
+       "style": "chip"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "room-letterbox",
+   "frame": 38695,
+   "zoom": 1.0,
+   "center": [
+    0.5,
+    0.43
+   ],
+   "mat": {
+    "color": "#060508",
+    "margin": [
+     0,
+     0.1,
+     0,
+     0.1
+    ],
+    "edge": 0
+   },
+   "badges": [
+    {
+     "x": 0.025,
+     "y": 0.05,
+     "px": 12,
+     "gap": 3,
+     "items": [
+      {
+       "text": "4K",
+       "style": "chip"
+      },
+      {
+       "text": "10 HR",
+       "style": "chip"
+      }
+     ]
+    }
+   ],
+   "text": [
+    {
+     "text": "Enchanter's Tower",
+     "px": 15,
+     "x": 0.5,
+     "y": 0.95,
+     "style": "label",
+     "fill": "#f3e6cf",
+     "fill2": "#f3e6cf"
+    },
+    {
+     "text": "calm minecraft music",
+     "px": 12,
+     "x": 0.975,
+     "y": 0.05,
+     "align": "right",
+     "style": "label",
+     "bold": true,
+     "fill": "#ffd88a",
+     "fill2": "#ffd88a"
+    }
+   ]
+  },
+  {
+   "name": "room-tooltip",
+   "frame": 36570,
+   "zoom": 1.0,
+   "center": [
+    0.5,
+    0.5
+   ],
+   "badges": [
+    {
+     "x": 0.025,
+     "y": 0.035,
+     "px": 12,
+     "gap": 3,
+     "items": [
+      {
+       "text": "4K",
+       "style": "chip"
+      },
+      {
+       "text": "10 HR",
+       "style": "chip"
+      }
+     ]
+    }
+   ],
+   "panels": [
+    {
+     "x0": 0.1,
+     "y0": 0.815,
+     "x1": 0.45625000000000004,
+     "y1": 0.976111111111111,
+     "fill": "#2c0f6e",
+     "alpha": 0.94,
+     "border": "#100010",
+     "border_alpha": 0.94,
+     "border_w": 1,
+     "radius": 1,
+     "cell": 12
+    },
+    {
+     "x0": 0.10625000000000001,
+     "y0": 0.826111111111111,
+     "x1": 0.45000000000000007,
+     "y1": 0.965,
+     "fill": "#100010",
+     "alpha": 0.96,
+     "radius": 0,
+     "cell": 12
+    }
+   ],
+   "text": [
+    {
+     "text": "Enchanter's Tower",
+     "px": 12,
+     "x": 0.11875000000000001,
+     "y": 0.8566666666666666,
+     "align": "left",
+     "style": "label",
+     "fill": "#55ffff",
+     "fill2": "#55ffff",
+     "shadow": "#153f3f",
+     "shadow_alpha": 1.0
+    },
+    {
+     "text": "calm minecraft music",
+     "px": 12,
+     "x": 0.11875000000000001,
+     "y": 0.9233333333333333,
+     "align": "left",
+     "style": "label",
+     "fill": "#c8c8c8",
+     "fill2": "#c8c8c8",
+     "shadow": "#323232",
+     "shadow_alpha": 1.0
+    }
+   ]
+  },
+  {
+   "name": "pixel-fox",
+   "frame": 36570,
+   "zoom": 3.4,
+   "center": [
+    0.8529,
+    0.6637
+   ],
+   "text": [
+    {
+     "text": "Enchanter's Tower",
+     "px": 24,
+     "y": 0.27,
+     "style": "amber",
+     "x": 0.95,
+     "align": "right"
+    },
+    {
+     "text": "calm minecraft music",
+     "px": 15,
+     "y": 0.38,
+     "style": "badge",
+     "x": 0.95,
+     "align": "right"
+    }
+   ],
+   "scrims": [
+    {
+     "x": 0.656,
+     "y": 0.281,
+     "rx": 0.344,
+     "ry": 0.11,
+     "alpha": 0.5
+    }
+   ]
+  },
+  {
+   "name": "pixel-place-card",
+   "frame": 36570,
+   "zoom": 1.05,
+   "center": [
+    0.5,
+    0.47
+   ],
+   "text": [
+    {
+     "text": "Enchanter's Tower",
+     "px": 27,
+     "style": "amber",
+     "rules": [
+      5,
+      3
+     ],
+     "y": 0.26
+    },
+    {
+     "text": "calm minecraft music",
+     "px": 18,
+     "y": 0.365,
+     "style": "badge"
+    },
+    {
+     "text": "golden hour by the fire",
+     "px": 15,
+     "style": "chip",
+     "y": 0.455
+    }
+   ],
+   "insets": [
+    {
+     "x": 0.17,
+     "y": 0.755,
+     "w": 0.24,
+     "span": 0.235,
+     "center": [
+      0.8353,
+      0.7389
+     ]
+    }
+   ],
+   "scrims": [
+    {
+     "x": 0.5,
+     "y": 0.272,
+     "rx": 0.437,
+     "ry": 0.116,
+     "alpha": 0.5
+    }
+   ]
+  },
+  {
+   "name": "pixel-polaroid",
+   "frame": 36570,
+   "zoom": 1.05,
+   "center": [
+    0.5,
+    0.5
+   ],
+   "mat": {
+    "color": "#efe4cf",
+    "margin": [
+     0.035,
+     0.06,
+     0.035,
+     0.25
+    ]
+   },
+   "text": [
+    {
+     "text": "enchanter's tower, golden hour",
+     "x": 0.06,
+     "y": 0.83,
+     "align": "left",
+     "style": "ink",
+     "bold": true,
+     "px": 15
+    },
+    {
+     "text": "calm minecraft music",
+     "x": 0.06,
+     "y": 0.925,
+     "align": "left",
+     "style": "ink",
+     "fill": "#7a5534",
+     "fill2": "#7a5534",
+     "bold": true,
+     "px": 15
+    }
+   ]
+  },
+  {
+   "name": "pixel-sign",
+   "frame": 36570,
+   "zoom": 1.1,
+   "center": [
+    0.5,
+    0.45
+   ],
+   "text": [
+    {
+     "text": "Enchanter's Tower",
+     "px": 21,
+     "x": 0.4,
+     "y": 0.2,
+     "style": "sign"
+    },
+    {
+     "text": "calm minecraft music",
+     "px": 15,
+     "x": 0.4,
+     "y": 0.35,
+     "style": "sign",
+     "box": {
+      "fill": "#7a5230",
+      "alpha": 1.0,
+      "border": "#3a2414",
+      "planks": 4,
+      "pad": [
+       3,
+       2
+      ],
+      "hang": 0.26
+     }
+    }
+   ]
+  }
+ ]
+}

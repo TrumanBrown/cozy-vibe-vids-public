@@ -11,10 +11,19 @@
 // depth, outdoors only), at the far ends of its way behind the porch's posts or off the frame.
 //
 // opts: { plate, disp (its plate disparity: hidden by what is nearer, 0.02), haze (0.35), view (deg, 22), dark (0.05),
+//   yaw (deg its nose is turned away from the camera, 0: side-on),
+//   behind (region names, up to 4: what it passes behind by their traced outline, where the depth can't tell; none),
 //   renderOrder (6) }. Timeline `dragon`: { perHour, minGap, startAfter, first, dur: [s, s], span: [px, px],
-//   band: [x0, y0, x1, y1] (where its way runs), from: [x, x] (the far ends, image x) }.
+//   rows: [y, y] (the heights its way runs between), from: [x, x] (the far ends, image x), arc: [min, max] (how far its
+//   way bows up in the middle, image heights; 0.01-0.04), glide: [min, max] (s of gliding between bouts of beats, 5-11) }.
+//
+// Seen through a window (the Skyrim house, 2026-12-16) the depth reads the glass, not the view: it put the far
+// mountain nearer than the houses' gables, so the mountain hid the dragon. There `disp` sits over everything seen
+// through the panes and `behind` names the traced gable heads it passes behind; `arc` keeps its way inside the panes.
+// Small and side-on against a night sky it read as a bird, so there it is turned three-quarters (`yaw`) and beats more
+// often in its short pass (`glide`).
 import * as THREE from 'three';
-import { plateTexture } from './overlay.js';
+import { plateTexture, plateRegions } from './overlay.js';
 import { mulberry32 } from '../engine/rng.js';
 import { smooth } from './util.js';
 
@@ -32,7 +41,8 @@ void main() {
 }`;
 
 const frag = /* glsl */ `
-uniform sampler2D tLights, tDepth, tBlur, tEnv, tMask;
+uniform sampler2D tLights, tDepth, tBlur, tEnv, tMask, tRegions;
+uniform vec4 uBehind;                // region ids it passes behind (1..63; 0 = none)
 uniform vec4 uCap[${NCAP}];          // capsules: a (px), b (px)
 uniform float uCapR[${NCAP}];        // their radii (px)
 uniform vec2 uNear[${NPOLY}], uFar[${NPOLY}];   // the wings' outlines (px)
@@ -64,6 +74,10 @@ void main() {
   float dp = texture2D(tDepth, uv).r; dp *= dp;
   float sky = texture2D(tMask, uv).r;
   float front = max(sky, 1.0 - smoothstep(uDisp * 1.06 + 0.002, uDisp * 1.14 + 0.004, dp));
+  vec2 rg = texture2D(tRegions, uv).rg;
+  float id = floor(rg.r * 255.0 + 0.5);
+  if (id > 0.5 && (abs(id - uBehind.x) < 0.5 || abs(id - uBehind.y) < 0.5 || abs(id - uBehind.z) < 0.5 || abs(id - uBehind.w) < 0.5))
+    front *= 1.0 - rg.g;
   if (front <= 0.0) discard;
   // 4 sub-samples per pixel: no shimmer on the thin horns and finger tips
   float cov = 0.0;
@@ -80,16 +94,18 @@ void main() {
   gl_FragColor = vec4(col * cov, cov);
 }`;
 
-// The flight plan of one pass: glides with bouts of 2-3 slow beats between them. Returns (tau) => { flap 0..1 (how
-// much it is flapping), ph (the beat's phase, rad) }.
+// The flight plan of one pass: glides with bouts of 2-3 slow beats between them (ev.glide: [min, max] s of gliding
+// between bouts, 5-11; a short pass seen through a window beats more often). Returns (tau) => { flap 0..1 (how much it
+// is flapping), ph (the beat's phase, rad) }.
 export function dragonWings(ev) {
   const r = mulberry32((ev.seed ?? 1) >>> 0);
+  const [g0, g1] = ev.glide ?? [5, 11];
   const bouts = [];
   let t = 0.5 + 2.5 * r();
   while (t < ev.dur) {
     const hz = 0.38 + 0.12 * r(), beats = 2 + Math.floor(2 * r());
     bouts.push([t, t + beats / hz, hz]);
-    t += beats / hz + 5 + 6 * r();
+    t += beats / hz + g0 + (g1 - g0) * r();
   }
   return (tau) => {
     for (const [a, b, hz] of bouts) {
@@ -110,17 +126,23 @@ export function dragonAt(ev, tau) {
 }
 
 // The silhouette's parts in px for one frame: capsules [ax, ay, bx, by, r] and the two wings' outlines.
-export function dragonShape(ev, tau, view = 22) {
+export function dragonShape(ev, tau, view = 22, yaw = 0) {
   const { x, y, dir, span: S } = dragonAt(ev, tau);
   const { flap, ph } = dragonWings(ev)(tau);
   const ce = Math.cos((view * Math.PI) / 180), se = Math.sin((view * Math.PI) / 180);
+  const cy = Math.cos((yaw * Math.PI) / 180), sy = Math.sin((yaw * Math.PI) / 180);
   const beat = Math.sin(ph);
   // the wings' dihedral: raised a little in a glide, swinging +-38 deg in a beat; half folded going up
   const dih = ((8 + 2 * Math.sin(TAU * tau / 7.3)) * (1 - flap) + (6 + 38 * beat) * flap) * Math.PI / 180;
   const fold = 1 - 0.22 * flap * Math.max(0, Math.cos(ph));
   const bob = -0.025 * flap * Math.cos(ph);     // up a little on each downstroke
-  // a point of the dragon (x forward, h up, z toward its far side; wingspans) -> image px
-  const P = (bx, h, z) => [x + dir * bx * S, y - ((h + bob) * ce + z * se) * S];
+  // a point of the dragon (x forward, h up, z toward its far side; wingspans) -> image px. Turned `yaw` degrees with
+  // its nose away from the camera, the wings spread across the picture instead of standing one over the other: crossing
+  // side-on (yaw 0) its gliding wings stacked into an upright blob and the critic took it for a bird (the Skyrim house)
+  const P = (bx, h, z) => {
+    const a = bx * cy - z * sy, d = bx * sy + z * cy;
+    return [x + dir * a * S, y - ((h + bob) * ce + d * se) * S];
+  };
   const caps = [];
   const cap = (a, b, r) => caps.push([...P(...a), ...P(...b), r * S]);
   // body and chest: a heavy beast, not a bird (stick-thin, it read as a pterosaur: first try)
@@ -170,12 +192,20 @@ export async function dragonLayer(ctx, opts) {
     plateTexture(opts.plate, 'lights.png'), plateTexture(opts.plate, 'depth8.png'),
     plateTexture(opts.plate, 'blur.png', { srgb: true }), plateTexture(opts.plate, 'env.png', { srgb: true }), plateTexture(opts.plate, 'masks.png'),
   ]);
+  let behind = [], tRegions = tDepth;
+  if (opts.behind?.length) {
+    const regs = await plateRegions(opts.plate);
+    behind = opts.behind.map((n) => regs.find((g) => g.name === n)?.id).filter((id) => id > 0).slice(0, 4);
+    if (behind.length < opts.behind.length) console.log(`dragon: behind ${opts.behind.join(', ')}: only ${behind.length} found in regions.json`);
+    if (behind.length) tRegions = await plateTexture(opts.plate, 'regions.png', { nearest: true });
+  }
   const mat = new THREE.ShaderMaterial({
     vertexShader: vert, fragmentShader: frag, transparent: true, depthTest: false, depthWrite: false, toneMapped: false,
     blending: THREE.CustomBlending, blendEquation: THREE.AddEquation, blendSrc: THREE.OneFactor, blendDst: THREE.OneMinusSrcAlphaFactor,
     blendSrcAlpha: THREE.OneFactor, blendDstAlpha: THREE.OneMinusSrcAlphaFactor,
     uniforms: {
       tLights: { value: tLights }, tDepth: { value: tDepth }, tBlur: { value: tBlur }, tEnv: { value: tEnv }, tMask: { value: tMask },
+      tRegions: { value: tRegions }, uBehind: { value: new THREE.Vector4(...[...behind, 0, 0, 0, 0].slice(0, 4)) },
       uCap: { value: Array.from({ length: NCAP }, () => new THREE.Vector4()) }, uCapR: { value: new Array(NCAP).fill(0) },
       uNear: { value: Array.from({ length: NPOLY }, () => new THREE.Vector2()) }, uFar: { value: Array.from({ length: NPOLY }, () => new THREE.Vector2()) },
       uQuad: { value: new THREE.Vector4() }, uVis: { value: 0 }, uDisp: { value: opts.disp ?? 0.02 }, uHaze: { value: opts.haze ?? 0.35 },
@@ -195,12 +225,12 @@ export async function dragonLayer(ctx, opts) {
     mesh.visible = !!ev;
     if (!ev) return;
     const tau = t - ev.t;
-    const s = dragonShape(ev, tau, opts.view ?? 22);
+    const s = dragonShape(ev, tau, opts.view ?? 22, opts.yaw ?? 0);
     const u = mat.uniforms;
     s.caps.forEach((c, i) => { u.uCap.value[i].set(c[0], c[1], c[2], c[3]); u.uCapR.value[i] = c[4]; });
     s.near.forEach((p, i) => u.uNear.value[i].set(p[0], p[1]));
     s.far.forEach((p, i) => u.uFar.value[i].set(p[0], p[1]));
-    u.uQuad.value.set(s.x - 0.75 * s.S, s.y - 0.6 * s.S, s.x + 0.75 * s.S, s.y + 0.6 * s.S);
+    u.uQuad.value.set(s.x - 0.75 * s.S, s.y - 0.7 * s.S, s.x + 0.75 * s.S, s.y + 0.7 * s.S);
     u.uVis.value = dragonAt(ev, tau).vis;
   });
   return mesh;

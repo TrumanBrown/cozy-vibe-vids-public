@@ -382,8 +382,9 @@ EVENT_Q = {
     "dragon": "a dragon far off crossing the night sky over the mountains, as dragons fly over in the game: a dark silhouette "
               "with a horned head on a long neck, a long tail and bat wings with a scalloped trailing edge, seen a little from "
               "below (the far wing shows above the body, the near one below it). It glides with its wings raised and flaps in "
-              "short bouts of slow, heavy beats. It goes behind anything nearer (the porch's beam, brackets, posts and the "
-              "lantern, trees) and comes and goes behind the porch's posts. FAIL if it is drawn in front of something nearer, "
+              "short bouts of slow, heavy beats. It goes behind anything nearer (a porch's beam, brackets, posts and "
+              "lantern, trees, a window's frame and bars, a house's carved gable heads) and comes and goes behind a porch's "
+              "posts or a window's frame. FAIL if it is drawn in front of something nearer, "
               "appears or vanishes in open sky, looks like a flat sticker sliding without wing motion, or reads as a bird or a "
               "bat rather than a dragon",
     "ghast": "a happy ghast far off in the evening sky beyond the window, as in the game: a big white cube with a small "
@@ -418,6 +419,20 @@ EVENT_Q = {
               "bright halo, has a limb detached "
               "or bent through its body, or pops into or out of view in the open",
     "petals": "petals falling from a tree: drift and tumble, sized for their distance",
+    "cheese": "a wheel of cheese rolling across the floor, the game's physics joke (a cheese wheel knocked loose rolls "
+              "across the room): a solid round cheese with a waxed rind, standing on its edge ON the floor (never floating "
+              "above it or sinking into it), turning as it rolls (the mottling and the round seal on its face go round with "
+              "the distance it covers: it never slides), slowing a little and leaning slightly into a bend, lit like the "
+              "room around it with a soft shadow under it. Its first moment is as it comes out from behind something "
+              "standing on the floor, its last as it goes out of sight behind something at the other end, so part of it "
+              "can be hidden there; each crop is centered on where it is, so the floor behind it seems to move the "
+              "opposite way to its rolling: the captions say which way it rolls. Judge its turning on the '35%' and "
+              "'35% +0.15 s' crops only: in those 0.15 s its seal goes about a twelfth of the way round, counterclockwise "
+              "when it rolls left (a seal at the bottom moves toward the lower right), clockwise when it rolls right. "
+              "Between the other crops it turns most of a turn or more, "
+              "so its seal can look as if it hardly moved or went back. FAIL if it slides without turning, floats, is "
+              "drawn over something nearer (the dog, a table, a leg), appears or vanishes in the open floor, glows, or "
+              "looks like a flat sticker",
     "lightning": "a lightning strike: a soft glow lighting the sky and the scene, not a harsh strobe",
     "surf": "a wave breaking on the rocks out in the sea, cropped to the water and the air above it, from just before it "
             "breaks to its foam settling: white spray is thrown up off the rocks it reaches and falls back, and white water "
@@ -456,6 +471,21 @@ def ghast_xy(e, tau):
     x = e["x0"] + (e["x1"] - e["x0"]) * s
     y = e["y0"] + (e["y1"] - e["y0"]) * s - float(e.get("arc", 0)) * 4 * s * (1 - s)
     return x, y
+
+
+def cheese_xy(e, tau):
+    """cheese3d.js cheeseAt's floor point: where a rolling cheese wheel is (image fractions) tau s into its visit, by the
+    distance it has rolled (timeline/cheese.js cheeseDist: the speed eases off evenly) along its way's samples."""
+    P = e.get("path") or []
+    d = max(float(e.get("dur", 1.0)), 1e-3)
+    u = min(max(tau, 0.0), d)
+    s = min(float(e["v0"]) * u + (float(e["v1"]) - float(e["v0"])) * u * u / (2 * d), float(P[-1][2]))
+    i = 1
+    while i < len(P) - 1 and P[i][2] < s:
+        i += 1
+    a, b = P[i - 1], P[i]
+    w = (s - a[2]) / max(1e-6, b[2] - a[2])
+    return a[0] + (b[0] - a[0]) * w, a[1] + (b[1] - a[1]) * w
 
 
 def critter_progress(e, tau):
@@ -610,6 +640,13 @@ def tight_box(c, kind, e, tv, t0):
         hz, y0 = float(F.get("horizon", 0.68)), float(F.get("sizeY", 0.9))
         b = float(F.get("size", 120)) * max(0.05, (y - hz) / (y0 - hz)) / W
         return [max(0.0, x - 1.6 * b), max(0.0, y - 1.5 * b * W / H), min(1.0, x + 1.6 * b), min(1.0, y + 0.45 * b * W / H)]
+    elif kind == "cheese" and e.get("path"):
+        # a crop about two and a half diameters across around the wheel, the floor under it in it
+        F = (c.spec.get("events") or {}).get("cheese") or {}
+        x, y = cheese_xy(e, tv + t0 - e["t"])
+        hz, y0 = float(F.get("horizon", 0.3)), float(F.get("sizeY", 0.58))
+        b = float(F.get("size", 155)) * max(0.05, (y - hz) / (y0 - hz)) / W
+        return [max(0.0, x - 1.3 * b), max(0.0, y - 1.5 * b * W / H), min(1.0, x + 1.3 * b), min(1.0, y + 0.35 * b * W / H)]
     elif kind == "perch" and layer.get("perches"):
         pts = [q for pr in layer["perches"] for q in pr["pts"]]
         x0, x1 = min(q[0] for q in pts), max(q[0] for q in pts)
@@ -694,6 +731,17 @@ def ev_events(c):
             elif kind == "dragon":                    # inside its pass: at both ends it is behind the porch's posts
                 d = max(float(e.get("dur", 1.0)), 1e-3)
                 pick = [(f"{f:.0%}", e["t"] - t0 + f * d, cells[0][2] if cells else [0, 0, W, H]) for f in (0.15, 0.38, 0.62, 0.85)]
+                pick = [p for p in pick if 0 <= p[1] < c.dur - 0.1]
+            elif kind == "cheese":                    # coming out from behind its cover, rolling, going out of sight
+                # a close pair for its turning: at its speed it turns most of a turn between the spread-out moments, so a
+                # seal that went nearly all the way round looked as if it had slipped back (the Skyrim house, 2026-12-16).
+                # The crops are centered on the wheel, so the floor seems to move the other way: the captions say which
+                # way it rolls (the critic read a wheel rolling left as rolling right)
+                d = max(float(e.get("dur", 1.0)), 1e-3)
+                way = "left" if cheese_xy(e, 0.35 * d + 0.15)[0] < cheese_xy(e, 0.35 * d)[0] else "right"
+                pick = [(cap, e["t"] - t0 + f * d, cells[0][2] if cells else [0, 0, W, H])
+                        for cap, f in (("6%", 0.06), (f"35%, rolling {way}", 0.35), (f"35% +0.15 s, rolling {way}", 0.35 + 0.15 / d),
+                                       ("65%", 0.65), ("94%", 0.94))]
                 pick = [p for p in pick if 0 <= p[1] < c.dur - 0.1]
             elif kind == "ghast":                     # on its way in, hovering to look in at the tower, on its way out
                 d = max(float(e.get("dur", 1.0)), 1e-3)

@@ -1,0 +1,132 @@
+{
+ "source": "out/skyrim-house-snow/render/sample_v5 (approved 2026-12-16)",
+ "refs": {
+  "keyart__key_art": {
+   "file": "keyart__key_art.jpg",
+   "label": "key art",
+   "lessons": [
+    "L03",
+    "L06",
+    "L07",
+    "L60",
+    "L71"
+   ],
+   "render": "C:\\dev\\cozy-vibe-vids\\out\\skyrim-house-snow\\render\\sample_v5",
+   "note": "approved the five minute sample (v5) on 2026-12-16; the 10 hour build comes next"
+  },
+  "steam_cup": {
+   "file": "steam_cup.jpg",
+   "label": "steam over alchemy bowl",
+   "lessons": [
+    "L06",
+    "L12",
+    "L18",
+    "L25",
+    "L32",
+    "L35"
+   ],
+   "render": "C:\\dev\\cozy-vibe-vids\\out\\skyrim-house-snow\\render\\sample_v5",
+   "note": "approved the five minute sample (v5) on 2026-12-16; the 10 hour build comes next"
+  },
+  "pet_dry": {
+   "file": "pet_dry.jpg",
+   "label": "the pet (sleeping dog)",
+   "lessons": [
+    "L10",
+    "L19",
+    "L31"
+   ],
+   "render": "C:\\dev\\cozy-vibe-vids\\out\\skyrim-house-snow\\render\\sample_v5",
+   "note": "approved the five minute sample (v5) on 2026-12-16; the 10 hour build comes next"
+  },
+  "frames__weather_at_the_glass_and_what_stands_in_": {
+   "file": "frames__weather_at_the_glass_and_what_stands_in_.jpg",
+   "label": "weather at the glass and what stands in front of it (upper middle, left of center)",
+   "lessons": [
+    "L57",
+    "L92",
+    "L100"
+   ],
+   "render": "C:\\dev\\cozy-vibe-vids\\out\\skyrim-house-snow\\render\\sample_v5",
+   "note": "approved the five minute sample (v5) on 2026-12-16; the 10 hour build comes next"
+  },
+  "snow__the_snow": {
+   "file": "snow__the_snow.jpg",
+   "label": "the snow",
+   "lessons": [
+    "L01",
+    "L100",
+    "L121"
+   ],
+   "render": "C:\\dev\\cozy-vibe-vids\\out\\skyrim-house-snow\\render\\sample_v5",
+   "note": "approved the five minute sample (v5) on 2026-12-16; the 10 hour build comes next"
+  },
+  "intro_title": {
+   "file": "intro_title.jpg",
+   "label": "the opening line",
+   "lessons": [
+    "L04",
+    "L55"
+   ],
+   "render": "C:\\dev\\cozy-vibe-vids\\out\\skyrim-house-snow\\render\\sample_v5",
+   "note": "approved the five minute sample (v5) on 2026-12-16; the 10 hour build comes next"
+  },
+  "events__event__cheese": {
+   "file": "events__event__cheese.jpg",
+   "label": "event: cheese",
+   "lessons": [
+    "L16",
+    "L20",
+    "L23",
+    "L28",
+    "L40",
+    "L41",
+    "L42",
+    "L49",
+    "L181",
+    "L182",
+    "L185"
+   ],
+   "render": "C:\\dev\\cozy-vibe-vids\\out\\skyrim-house-snow\\render\\sample_v5",
+   "note": "approved the five minute sample (v5) on 2026-12-16; the 10 hour build comes next"
+  },
+  "events__event__critter": {
+   "file": "events__event__critter.jpg",
+   "label": "event: critter",
+   "lessons": [
+    "L16",
+    "L20",
+    "L23",
+    "L28",
+    "L40",
+    "L41",
+    "L42",
+    "L49",
+    "L181",
+    "L182",
+    "L185"
+   ],
+   "render": "C:\\dev\\cozy-vibe-vids\\out\\skyrim-house-snow\\render\\sample_v5",
+   "note": "approved the five minute sample (v5) on 2026-12-16; the 10 hour build comes next"
+  },
+  "events__event__dragon": {
+   "file": "events__event__dragon.jpg",
+   "label": "event: dragon",
+   "lessons": [
+    "L16",
+    "L20",
+    "L23",
+    "L28",
+    "L40",
+    "L41",
+    "L42",
+    "L49",
+    "L181",
+    "L182",
+    "L185"
+   ],
+   "render": "C:\\dev\\cozy-vibe-vids\\out\\skyrim-house-snow\\render\\sample_v5",
+   "note": "approved the five minute sample (v5) on 2026-12-16; the 10 hour build comes next"
+  }
+ }
+}

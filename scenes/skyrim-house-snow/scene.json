@@ -1,0 +1,485 @@
+{
+  "_note": "Draft written by tools/analyze_plate.py; tune freely (it is not overwritten unless --force-scene). Keys: src/library/autoscene.js.",
+  "name": "skyrim-house-snow",
+  "title": "4K snowy Nord house with calm Skyrim music and crackling fire, no ads (10 hours)",
+  "aesthetic": "skyrim-home",
+  "plate": "skyrim-house-snow",
+  "seed": 7,
+  "fps": 30,
+  "loopSeconds": 120,
+  "duration": 36000,
+  "plate_fx": {
+    "flicker": 0.02,
+    "mist": 0.14,
+    "ripple": 0.0,
+    "horizon": 0.41,
+    "lightning": {
+      "color": "#b9c8ff",
+      "sky": 2.0,
+      "land": 0.8,
+      "roomNear": 0.35,
+      "roomAmbient": 0.06,
+      "farColor": "#c9c4f2"
+    },
+    "mistColor": "#1c1717",
+    "mistDry": true
+  },
+  "regions": {
+    "enchanter_runes": {
+      "flicker": {
+        "style": "magic",
+        "amp": 0.22,
+        "spill": 0.02,
+        "sigma": 0.04
+      }
+    },
+    "enchanter_orb": {
+      "flicker": {
+        "style": "magic",
+        "amp": 0.26,
+        "speed": 1.4,
+        "spill": 0.03,
+        "sigma": 0.05
+      },
+      "flow": {
+        "dir": [
+          0.0012,
+          -0.0035
+        ],
+        "period": 8,
+        "vary": 0.7
+      },
+      "shimmer": {
+        "amp": 1.2,
+        "scale": 40,
+        "hz": 0.5
+      }
+    },
+    "alchemy_bowl": {
+      "flicker": {
+        "style": "magic",
+        "amp": 0.14,
+        "speed": 0.8,
+        "spill": 0.02,
+        "sigma": 0.05
+      }
+    },
+    "alchemy_burner": {
+      "flicker": {
+        "style": "fire",
+        "amp": 0.22,
+        "spill": 0.01,
+        "sigma": 0.02
+      }
+    },
+    "_note": "the arcane enchanter's cyan runes swell and ebb and its green orb glows with its light drifting, the alchemy lab's bowl glows and its burner's slot flickers (Truman 2026-12-16: a Skyrim thing moving the way the game moves it, like the Minecraft enchanting table's book)"
+  },
+  "layers": [
+    {
+      "type": "particles",
+      "mode": "snow",
+      "count": 16000,
+      "depth": [
+        4.0,
+        40
+      ],
+      "depthBias": 1.0,
+      "size": [
+        4,
+        18
+      ],
+      "fall": 0.9,
+      "flutter": 0.14,
+      "density": 0.85,
+      "warm": "#e9a45c",
+      "focus": 10,
+      "coc": 8,
+      "skyGain": 3.4
+    },
+    {
+      "type": "steam",
+      "regions": [
+        "cooking_pot"
+      ],
+      "opacity": 0.7,
+      "drafts": false
+    },
+    {
+      "type": "fire",
+      "regions": "kind:fire"
+    },
+    {
+      "type": "particles",
+      "mode": "embers",
+      "regions": "kind:fire",
+      "rate": 0.45
+    },
+    {
+      "type": "critter",
+      "creature": "beetle",
+      "path": [
+        [
+          0.449,
+          0.568
+        ],
+        [
+          0.462,
+          0.573
+        ],
+        [
+          0.476,
+          0.585
+        ],
+        [
+          0.493,
+          0.592
+        ],
+        [
+          0.511,
+          0.585
+        ],
+        [
+          0.529,
+          0.573
+        ],
+        [
+          0.547,
+          0.57
+        ]
+      ],
+      "size": 50.0,
+      "_auto": "drafted by tools/plate_features.py",
+      "gait": true,
+      "_size_note": "size is the whole sprite, legs and antennae with it (critters.js scales the sprite bbox to it); this beetle's shell is 0.47 of it, so at 50 px the shell is 23 px, about twice life by the chest (about 530 px a meter at its row). The drafted 18 px would have been an 8 px fleck (L239)"
+    },
+    {
+      "type": "critter",
+      "creature": "ladybug",
+      "path": [
+        [
+          0.776,
+          0.689
+        ],
+        [
+          0.793,
+          0.679
+        ],
+        [
+          0.815,
+          0.67
+        ],
+        [
+          0.84,
+          0.659
+        ],
+        [
+          0.866,
+          0.654
+        ],
+        [
+          0.887,
+          0.656
+        ],
+        [
+          0.9301,
+          0.6819
+        ]
+      ],
+      "size": 38.0,
+      "_auto": "drafted by tools/plate_features.py",
+      "track": 1,
+      "gait": true,
+      "_size_note": "a ladybug in place of the drafted mouse: Truman passed on the skeever, so no rodent on the table (2026-12-16). Its shell is 0.59 of the sprite: at 38 px the shell is 22 px, about twice life by the helmet (about 1400 px a meter at the path)"
+    },
+    {
+      "type": "steam",
+      "regions": [
+        "alchemy_bowl"
+      ],
+      "warm": "#a8f0b0",
+      "simOpacity": 0.12,
+      "opacity": 0.16,
+      "drafts": false,
+      "_note": "the alchemy lab's glowing green bowl breathes a faint green vapor, as the game's lab does (Truman 2026-12-16: a Skyrim thing moving the way the game moves it). Half a cup's strength: lit by the bowl's own glow, it read as a dense green cloud over the burner at 0.22 and 0.3 (critic, sample v4)"
+    },
+    {
+      "type": "brew",
+      "bottles": [
+        {
+          "c": [
+            2622,
+            851
+          ],
+          "r": [
+            41,
+            31
+          ],
+          "top": 824,
+          "n": 3
+        }
+      ],
+      "size": [
+        5,
+        8
+      ],
+      "speed": 12,
+      "light": [
+        -0.6,
+        -0.8
+      ],
+      "_note": "bubbles rising in the alchemy lab's round flask of green liquid by the burner (measured on the plate at 3.6x)"
+    },
+    {
+      "type": "cheese",
+      "behind": [
+        "alchemy_base",
+        "hearth_jugs"
+      ],
+      "key": {
+        "dir": [
+          -0.85,
+          0.42,
+          0.33
+        ],
+        "color": "#ffcf94",
+        "intensity": 1.0
+      },
+      "fill": {
+        "dir": [
+          0.35,
+          0.55,
+          -0.75
+        ],
+        "color": "#8ea4d8",
+        "intensity": 0.35
+      },
+      "ambient": 3.6,
+      "shadow": 0.5,
+      "_note": "a wheel of cheese rolls out from under the alchemy lab, along the floor in front of the chest and out of sight behind the jugs by the hearth, or the other way (Truman's signature pick, 2026-12-16: the game's physics joke)",
+      "ambientSat": 0.6
+    },
+    {
+      "type": "dragon",
+      "disp": 0.1,
+      "haze": 0.15,
+      "view": 32,
+      "yaw": 30,
+      "behind": [
+        "gable_heads"
+      ],
+      "_note": "silent; far off past the big window, in front of the far mountain and behind the left house's carved gable heads, the window's mullions and its frame. The depth through the glass reads the mountain nearer than the gable heads (it hid the dragon: review 2026-12-16), so disp sits over everything seen through the top panes (their disparity reaches 0.096) and the traced gable heads hide it instead. Seen three-quarters (yaw 30, its nose turned away), a little from below (view 32) and little hazed (0.15): crossing side-on its gliding wings stacked into an upright blob over a thin neck and tail, and the critic took it for a bird twice"
+    }
+  ],
+  "wind": {
+    "mean": 0.1,
+    "gust": 0.8,
+    "turb": 0.35,
+    "gustCycles": 5,
+    "fronts": 0.6
+  },
+  "runoff": [],
+  "events": {
+    "ember": {
+      "perHour": 14,
+      "minGap": 90,
+      "startAfter": 8,
+      "first": 25
+    },
+    "weather": {
+      "dt": 5,
+      "rainAmp": 1.4,
+      "windAmp": 1,
+      "stormRain": 0,
+      "stormWind": 0,
+      "stormHalfWidth": 420,
+      "streamLag": 90
+    },
+    "flurry": {
+      "perHour": 6,
+      "minGap": 300,
+      "dur": [
+        5,
+        9
+      ],
+      "amp": [
+        1.0,
+        2.2
+      ],
+      "leaves": [
+        0,
+        0
+      ],
+      "prevailing": 1,
+      "startAfter": 40
+    },
+    "gutter": {
+      "perHour": 12,
+      "minGap": 150,
+      "startAfter": 30,
+      "depth": 0.55,
+      "first": 60
+    },
+    "pet": {
+      "sigh": 30,
+      "minGap": 30,
+      "first": 45
+    },
+    "rareGap": 45,
+    "strikeBusy": [
+      30,
+      30
+    ],
+    "critter": [
+      {
+        "perHour": 10,
+        "dur": [
+          61,
+          82
+        ],
+        "startAfter": 4,
+        "first": 6,
+        "keepFirst": true,
+        "walk": {
+          "stops": [
+            3,
+            6
+          ],
+          "stop": [
+            1.2,
+            4.5
+          ]
+        }
+      },
+      {
+        "perHour": 10,
+        "dur": [
+          85,
+          110
+        ],
+        "startAfter": 12,
+        "first": 20,
+        "keepFirst": true,
+        "walk": {
+          "stops": [
+            3,
+            6
+          ],
+          "stop": [
+            1.2,
+            4.5
+          ]
+        }
+      }
+    ],
+    "cheese": {
+      "perHour": 3,
+      "minGap": 240,
+      "startAfter": 85,
+      "first": 20,
+      "keepFirst": true,
+      "horizon": 0.3,
+      "size": 155,
+      "sizeY": 0.58,
+      "focal": 2700,
+      "ways": [
+        [
+          [
+            0.6,
+            0.578
+          ],
+          [
+            0.53,
+            0.586
+          ],
+          [
+            0.45,
+            0.592
+          ],
+          [
+            0.38,
+            0.595
+          ],
+          [
+            0.32,
+            0.59
+          ],
+          [
+            0.285,
+            0.581
+          ],
+          [
+            0.255,
+            0.577
+          ],
+          [
+            0.229,
+            0.577
+          ]
+        ]
+      ],
+      "speed": [
+        2.2,
+        1.2
+      ],
+      "_note": "once per 20 minute loop, early in it; the way runs out from under the alchemy lab (between its base's slabs) along the floor in front of the chest and into the corner behind the jugs by the hearth; the wheel is 155 px across at the chest's row (a 33 cm wheel by the chest's 1.1 m), like the painted wheels on the shelf; it rolls at about 1:30 of each loop, while the beetle that walks the same floor is away (its walks at 0:09, 6:03 and 10:57)"
+    },
+    "dragon": {
+      "perHour": 3,
+      "minGap": 600,
+      "startAfter": 150,
+      "first": 40,
+      "dur": [
+        11,
+        15
+      ],
+      "span": [
+        100,
+        120
+      ],
+      "rows": [
+        0.146,
+        0.154
+      ],
+      "arc": [
+        0,
+        0.006
+      ],
+      "glide": [
+        1.5,
+        3.5
+      ],
+      "from": [
+        0.285,
+        0.69
+      ],
+      "_note": "a dragon far off once per 20 minute loop, early in it: across the top panes of the big window, from behind one side of its frame to behind the other, beating its wings every few seconds in its 13 s pass (glide). The top panes run from y 264 to 387 (4K, mid window) and its wings reach about 0.47 of its span above its center and 0.44 below (yaw 30, view 32), so its way keeps between y 315 and 333 and bows up at most 13 px (the default arc carried it behind the window's top beam); a wing tip may go behind the beam at the top of a beat"
+    },
+    "loop": {
+      "period": 1200
+    }
+  },
+  "audio": {
+    "bed": "cabin_snow",
+    "lufs": -20,
+    "fire_pan": -0.61,
+    "fire_style": "recording",
+    "music": {
+      "ambience_db": -13,
+      "order": "smooth",
+      "body_db": 6,
+      "crossfade": 8,
+      "fit": true
+    },
+    "_fire_note": "the fire as the CC0 recording heard across the room, his pick for the Enchanter's Tower's fire (E2, 2026-11-24): the synthesized crackle bothered him twice (L211, L249)"
+  },
+  "intro": {
+    "lines": [
+      "Welcome home to Snowhearth.",
+      "Sit by the fire while it snows."
+    ],
+    "pos": [
+      0.5,
+      0.5
+    ]
+  }
+}

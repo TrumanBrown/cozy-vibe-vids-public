@@ -19,10 +19,11 @@
 //   (hemisphere gain, 2.2), ambientSat (that light's saturation, 1 = the plate's own colors), ambientKnee (linear
 //   luminance: brighter plate light grows only with its square root; off), keyRef (0.06 linear), keyMax (the most the
 //   key grows with the floor's light, 1.6), shoulder ([knee, ceiling] in linear luminance: highlights roll off above the
-//   knee; off by default), shadow (0.45), reflect (0), reflectFade (body lengths, 0.6),
+//   knee; off by default), shadow (0.45), reflect (0), reflectFade (body lengths, 0.6), behind (region names, up to 4:
+//   things standing on the floor at its own depth it goes out of sight behind, by their traced outline; none),
 //   renderOrder (8) }
 import * as THREE from 'three';
-import { plateTexture, imagePixels, boxMean, dirLight, PREMUL } from './overlay.js';
+import { plateTexture, plateRegions, imagePixels, boxMean, dirLight, PREMUL } from './overlay.js';
 import { floorScale } from './timeline/frog.js';
 
 const W = 3840, H = 2160;
@@ -38,11 +39,17 @@ void main() {
   vUv = vec2(px.x / ${W}.0, 1.0 - px.y / ${H}.0);
   gl_Position = vec4(vUv * 2.0 - 1.0, 0.0, 1.0);
 }`;
-// anything clearly nearer than the floor under the creature hides it
+// anything clearly nearer than the floor under the creature hides it, and so do the things standing on the floor at its
+// own depth that it goes out of sight behind, by their traced outline (opts.behind: region names, regions.png R): the
+// depth can't tell a jug standing on the floor from the floor just behind it (ant.js `behind` does the same)
 const OCCLUDE = /* glsl */ `
+uniform sampler2D tRegions;
+uniform vec4 uBehind;     // region ids (1..63; 0 = none)
 float frontOf(vec2 uv) {
   float d0 = texture2D(tDepth, uFootUv).r, d = texture2D(tDepth, uv).r;
-  return 1.0 - smoothstep(d0 * 1.06 + 0.01, d0 * 1.12 + 0.02, d);
+  float id = floor(texture2D(tRegions, uv).r * 255.0 + 0.5);
+  float hid = (id > 0.5 && (abs(id - uBehind.x) < 0.5 || abs(id - uBehind.y) < 0.5 || abs(id - uBehind.z) < 0.5 || abs(id - uBehind.w) < 0.5)) ? 1.0 : 0.0;
+  return (1.0 - smoothstep(d0 * 1.06 + 0.01, d0 * 1.12 + 0.02, d)) * (1.0 - hid);
 }`;
 // a painting's highlights roll off: above the knee (linear luminance) the creature's light eases toward the ceiling,
 // at its own hue, so it never glows (plate scenes bloom above 0.92) or clips where the plate is brightest. 0: off
@@ -128,12 +135,21 @@ export async function creatureLayer(ctx, opts, C) {
   const rtR = reflect > 0 ? new THREE.WebGLRenderTarget(RT, RT, { type: THREE.HalfFloatType, samples: 4 }) : null;
   const cam = new THREE.OrthographicCamera(-1, 1, 1, -1, 1, 1000);
   const tDepth = await plateTexture(opts.plate, 'depth8.png');
+  // the traced things it goes out of sight behind (opts.behind, up to 4 region names); none: the depth alone
+  let behind = [], tRegions = tDepth;
+  if (opts.behind?.length) {
+    const regs = await plateRegions(opts.plate);
+    behind = opts.behind.map((n) => regs.find((g) => g.name === n)?.id).filter((id) => id > 0).slice(0, 4);
+    if (behind.length < opts.behind.length) console.log(`${C.type}: behind ${opts.behind.join(', ')}: only ${behind.length} found in regions.json`);
+    if (behind.length) tRegions = await plateTexture(opts.plate, 'regions.png', { nearest: true });
+  }
   const blur = (await imagePixels(`/out/plates/${opts.plate}/blur.png`)) ?? (await imagePixels(`/out/plates/${opts.plate}/plate.png`));
   const avg = boxMean(blur, W, H);
   const shoulderOpt = opts.shoulder ?? [0, 1];
   const mk = (frag, extra) => new THREE.ShaderMaterial({
     vertexShader: quadVert, fragmentShader: frag, ...PREMUL,
     uniforms: { uBox: { value: new THREE.Vector4() }, tDepth: { value: tDepth }, uFootUv: { value: new THREE.Vector2() },
+      tRegions: { value: tRegions }, uBehind: { value: new THREE.Vector4(...[...behind, 0, 0, 0, 0].slice(0, 4)) },
       uShoulder: { value: new THREE.Vector2(...shoulderOpt) }, ...extra },
   });
   const mat = mk(bodyFrag, { tFrog: { value: rt.texture } });

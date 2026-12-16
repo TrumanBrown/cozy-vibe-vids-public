@@ -107,6 +107,9 @@ export const LAYERS = {
   frog: { module: './frog3d.js', name: 'frogLayer', extra: (spec) => ({ floor: spec.events?.frog ?? {} }) },
   // a rabbit that hops (rabbit3d.js), on its floor in the timeline's events.rabbit, which plans its hops and acts
   rabbit: { module: './rabbit3d.js', name: 'rabbitLayer', extra: (spec) => ({ floor: spec.events?.rabbit ?? {} }) },
+  // a wheel of cheese rolling across the floor (cheese3d.js), on its floor in the timeline's events.cheese, which plans
+  // each roll along one of its ways
+  cheese: { module: './cheese3d.js', name: 'cheeseLayer', extra: (spec) => ({ floor: spec.events?.cheese ?? {} }) },
   // hanging strands lifted off the plate (tools/vine_layers.py), swinging from where they hang
   vines: { module: './vines.js', name: 'vinesLayer' },
   // the painted northern lights lifted off the sky (plate_prep, hand.json "aurora"), rippling

@@ -664,6 +664,76 @@
           "iron-bound wood with the name burned in"
         ]
       }
+    },
+    "skyrim-home": {
+      "title": "Skyrim's own look indoors: a Nord player house with the game's crafting stations",
+      "tier": "new",
+      "evidence": "Truman 2026-12-16: the two Skyrim videos lead the channel (the Sleeping Hound Inn first with 311 public views, Northlight Mill third with 186, almost half of all views), but both read too much like AI art and too little like the game. The Minecraft videos show the game's own things (chests, brewing stands, the enchanting table with its floating book), so a Skyrim video needs the game's own things in view, and one of them moving the way it does in the game. His picks in a form: a Nord house with the crafting stations, gentle snow at night, the game's look toned down, a rolling cheese wheel as the signature detail. Key art on gpt-image-2: on the same prompt the default model drew one glossy render four times (the look he called AI), gpt-image-2 drew it like a real screenshot of the game, and he picked a gpt-image-2 candidate (L252)",
+      "style": "game-render",
+      "franchise": "The Elder Scrolls V: Skyrim",
+      "franchise_word": "Skyrim",
+      "ai_label": false,
+      "keyart_model": "gpt-image-2",
+      "edit_model": null,
+      "style_prompt": "Style: a wide 16:9 in-game screenshot of The Elder Scrolls V: Skyrim Special Edition, taken in the game's free-camera photo mode with the whole interface hidden, inside one of the game's Nord player houses at night, the way a player standing in the room would see it. The room as the game's houses have it: dark timber posts and beams left plain and square, cream plaster walls between them, wide worn floor planks, a hearth of rough gray fieldstone, bear and wolf pelts on the floor, and the game's own clutter: wheels of cheese, sweetrolls, burlap sacks, wicker baskets, clay jugs, small potion bottles in red, blue and green, leather-bound books, gold septim coins, pale violet soul gems. Every piece of furniture is a solid, simple 3D game model standing on the floor. The game's own look without graphics mods: game textures that go a little soft and plain up close, simple geometry with straight edges, soft contact shadows, warm firelight and candlelight that fall off within a few meters, deep brown shadow in the corners and up in the rafters, cool blue snow light through the window. Muted, slightly desaturated color as the game has it: warm brown wood, gray stone and cream plaster in the firelight, slate blue night outside; besides the fire, the only saturated colors are the small magic glows of the crafting stations.",
+      "settings": [
+        "inside a Nord player house on a snowy night: the hearth with a cooking pot, the arcane enchanter and the alchemy lab along the walls, a window onto the falling snow",
+        "a Nord inn's main room after closing, by the long central fire pit with its spit, the door open onto the snowy street",
+        "a jarl's longhouse hall at night by the great fire pit, antler chandeliers overhead and snow past the high windows"
+      ],
+      "times": [
+        "night",
+        "blue hour"
+      ],
+      "weather": [
+        "snow",
+        "blizzard",
+        "clear night with the northern lights"
+      ],
+      "pets": [
+        "a scruffy brown-and-white dog asleep on a bear pelt by the hearth",
+        "a husky asleep on a wolf pelt by the fire pit"
+      ],
+      "props": [
+        "the hearth's fire with an iron cooking pot over it",
+        "the game's arcane enchanter with its glowing runes and orb",
+        "the game's alchemy lab with its glowing green bowl",
+        "a round iron candle chandelier"
+      ],
+      "motions": [
+        "fire",
+        "embers",
+        "steam",
+        "flicker",
+        "twinkle",
+        "snow",
+        "pet"
+      ],
+      "audio_bed": "cabin_snow",
+      "playlist": "Skyrim nights",
+      "music": "calm orchestral fantasy: the Skyrim soundtrack's exploration, town and tavern pieces (config/skyrim_music.json)",
+      "music_dirs": [
+        "music/skyrim"
+      ],
+      "music_check": [
+        "tools/skyrim_music.py",
+        "check"
+      ],
+      "disclaimer": "NOT AN OFFICIAL ELDER SCROLLS PRODUCT. NOT APPROVED BY OR ASSOCIATED WITH BETHESDA SOFTWORKS, ZENIMAX MEDIA OR MICROSOFT.",
+      "avoid": "It must look like a real screenshot of the game, never generic AI fantasy art: no ornate knotwork or filigree carved into the posts, beams or walls (the game's posts are plain timber), no glossy or plastic surfaces, no sparkles, glitter or magic particles in the air, no bokeh, no lens flare, no bloom halos around the lights, no glowing dust motes, no god rays, no glints along every edge, no teal-and-orange grading, no HDR detail on every surface, no airbrushed fantasy-poster drama, no symmetrical postcard framing. The interface is hidden: no compass bar, no crosshair, no health, magicka or stamina bars, no subtitles, no quest markers, no item names or prompts.",
+      "title_font": "cinzel",
+      "thumb": {
+        "fonts": [
+          "cinzel",
+          "im-fell-english",
+          "cormorant-garamond"
+        ],
+        "motifs": [
+          "a carved runestone with the place name",
+          "an old parchment map label",
+          "iron-bound wood with the name burned in"
+        ]
+      }
     }
   }
 }

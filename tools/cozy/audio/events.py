@@ -214,15 +214,16 @@ def train_pass(r, dur, direction):
     return np.stack([x * L, x * R], 1)
 
 
-def log_settle(r, n_crackles, pan):
-    """A log settling in the fire: a soft wooden thud and a quick burst of crackles and pops."""
+def log_settle(r, n_crackles, pan, crackle=k_crackle, pop=k_pop):
+    """A log settling in the fire: a soft wooden thud and a quick burst of crackles and pops (the fire style's own:
+    crackle(r) and pop(r) give one each)."""
     n = int(1.6 * SR)
     t = np.arange(n) / SR
     thud = np.exp(-t / 0.08) * np.sin(TAU * r.uniform(70, 140) * t) * (1 - np.exp(-t / 0.003))
     thud += 0.3 * fft_filter(r.standard_normal(n), design_fir([(20, 0), (300, 0), (800, -20), (22000, -60)])) * np.exp(-t / 0.05)
     x = 0.8 * thud
     for _ in range(n_crackles):
-        k = k_crackle(r) if r.random() < 0.8 else k_pop(r)
+        k = crackle(r) if r.random() < 0.8 else pop(r)
         i = int(r.uniform(0.02, 0.9) ** 1.6 * SR)
         m = min(len(k), n - i)
         x[i:i + m] += k[:m] * r.uniform(0.3, 1.0) * 0.6

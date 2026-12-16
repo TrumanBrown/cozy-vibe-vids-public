@@ -150,6 +150,10 @@ def plan(render, only=(), max_n=6):
             xs = [v for h in e["hops"] for v in (h[2], h[4])]
             ys = [v for h in e["hops"] for v in (h[3], h[5])]
             return px_box([max(0.0, min(xs)), max(0.0, min(ys) - 0.12), min(1.0, max(xs)), min(1.0, max(ys))], grow=0.15, min_w=0.2)
+        # a cheese wheel's roll (cheese3d.js): the floor its way crosses, and the wheel standing on it
+        if k == "cheese" and e.get("path"):
+            xs, ys = [p[0] for p in e["path"]], [p[1] for p in e["path"]]
+            return px_box([max(0.0, min(xs)), max(0.0, min(ys) - 0.1), min(1.0, max(xs)), min(1.0, max(ys) + 0.02)], grow=0.1, min_w=0.2)
         return [0, 0, W, H]
 
     kinds = {}

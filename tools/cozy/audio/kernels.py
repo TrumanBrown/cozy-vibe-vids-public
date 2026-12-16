@@ -5,6 +5,7 @@ drip), and events.log_settle plays the fire's.
   k_patter, k_near, k_roof, k_water, k_runoff   rain on leaves, close drops, the roof, the lake; a stream's splash
   drip_wave                                     one close drip: a puddle plink or a wooden tok
   k_crackle, k_pop                              the fire's crackles and pops (broadband snaps, no pitch)
+  k_snap, k_snap_pop                            the "wood" fire's: clusters of micro-snaps with no knock (2026-11-24)
   k_clink                                       a spoon on a cup
 """
 import numpy as np
@@ -132,6 +133,54 @@ def k_pop(r):
     body = bandpass_noise(r, n, np.exp(r.uniform(np.log(300), np.log(900))), 1.8) * np.exp(-t / r.uniform(0.008, 0.025)) * (1 - np.exp(-t / 3e-4))
     tail = onepole(r.standard_normal(n) * np.exp(-t / r.uniform(0.015, 0.04)), 2000)
     return unit(fade_tail(unit(x) + r.uniform(0.35, 0.6) * unit(body) + 0.18 * unit(tail), 0.2))
+
+
+def k_snap(r):
+    """A wood fire crackle with no knock (2026-11-24, the Enchanter's Tower): Truman heard k_crackle's fire as a bit too
+    high and not natural, after it had been made warmer once (L211). Measured, that fire was already darker than every
+    real fireplace recording measured (2 to 8 kHz 6 to 13 dB under 1 to 2 kHz, where they sit level or higher), so the
+    likely trouble is its knock: a band of noise a few ms long can be heard as a note, and sixteen of them repeating many
+    times a second can read as small 'tok' notes, or drops (the audio model once heard that fire's crackles as drops).
+    Here a crackle is a cluster of one to six micro-snaps over 5 to 60 ms, each a broadband tick gone in 0.1 to 0.5 ms,
+    high-passed at 0.4-0.8 kHz and softened above 3-5.5 kHz, with a breath of low-passed noise after it: no band."""
+    n = int(r.uniform(0.04, 0.09) * SR)
+    t = np.arange(n) / SR
+    x = np.zeros(n)
+    at, a = 0.0, 1.0
+    for _ in range(int(r.integers(1, 7))):
+        i0 = int(at * SR)
+        if i0 >= n - 64:
+            break
+        tt = t[: n - i0]
+        x[i0:] += a * r.standard_normal(n - i0) * np.exp(-tt / r.uniform(1e-4, 5e-4)) * (1 - np.exp(-tt / 3e-5))
+        at += r.exponential(0.007)
+        a *= r.uniform(0.2, 0.9)
+    x = x - onepole(x, r.uniform(400, 800))
+    x = onepole(x, np.exp(r.uniform(np.log(3000), np.log(5500))))
+    breath = onepole(r.standard_normal(n), 1500) * np.exp(-t / r.uniform(0.008, 0.025)) * (1 - np.exp(-t / 5e-4))
+    return unit(fade_tail(unit(x) + r.uniform(0.1, 0.25) * unit(breath), 0.2))
+
+
+def k_snap_pop(r):
+    """A louder crack for k_snap's fire (a knot splitting): three to eight micro-snaps over 20 to 90 ms, the first the
+    loudest, over a body of low-passed noise (no band, no tone) and a fading breath of embers."""
+    n = int(r.uniform(0.08, 0.16) * SR)
+    t = np.arange(n) / SR
+    x = np.zeros(n)
+    at, a = 0.0, 1.0
+    for _ in range(int(r.integers(3, 9))):
+        i0 = int(at * SR)
+        if i0 >= n - 64:
+            break
+        tt = t[: n - i0]
+        x[i0:] += a * r.standard_normal(n - i0) * np.exp(-tt / r.uniform(1e-4, 7e-4)) * (1 - np.exp(-tt / 3e-5))
+        at += r.exponential(0.012)
+        a *= r.uniform(0.3, 0.85)
+    x = x - onepole(x, r.uniform(300, 600))
+    x = onepole(x, np.exp(r.uniform(np.log(3000), np.log(5000))))
+    body = onepole(onepole(r.standard_normal(n), r.uniform(700, 1400)), 2500) * np.exp(-t / r.uniform(0.015, 0.04)) * (1 - np.exp(-t / 3e-4))
+    tail = onepole(r.standard_normal(n), 2000) * np.exp(-t / r.uniform(0.02, 0.05))
+    return unit(fade_tail(unit(x) + r.uniform(0.3, 0.5) * unit(body) + 0.15 * unit(tail), 0.2))
 
 
 def k_clink(r):

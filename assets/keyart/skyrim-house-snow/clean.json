@@ -1,0 +1,36 @@
+{
+ "source": "assets/keyart/skyrim-house-snow/hero_gpt-image-2_20261216-083534_1_bigwindowA.png",
+ "deployment": "gpt-image-2-5-sunburst",
+ "items": [
+  {
+   "name": "hearth_fire_flames",
+   "kind": "fire",
+   "prompt": "Remove the flames of the Low flames and glowing wood beneath the cooking pot.. Show the fuel without flames: logs in the fieldstone hearth, as dark logs with a few glowing orange embers, lit warmly from within, with the same warm light on the surroundings. No flames, no smoke, no grey haze or ash cloud, nothing white. Any pot, kettle or creature stays exactly as it is. Keep everything else exactly as it is: the same painting style, lighting, colors, perspective and level of detail. Do not add any new objects.",
+   "tiles": [
+    [
+     0,
+     396,
+     1024,
+     1024
+    ]
+   ],
+   "usage": [
+    {
+     "input_tokens": 1151,
+     "input_tokens_details": {
+      "image_tokens": 1024,
+      "text_tokens": 127
+     },
+     "output_tokens": 1756,
+     "output_tokens_details": {
+      "image_tokens": 1756,
+      "text_tokens": 0
+     },
+     "total_tokens": 2907
+    }
+   ],
+   "date": "2026-12-16"
+  }
+ ],
+ "_note": "AI edit of the key art (painted transients removed); see tools/plate_clean.py"
+}

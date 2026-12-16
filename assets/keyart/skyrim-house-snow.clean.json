@@ -1,0 +1,35 @@
+{
+ "_note": "Painted transients to remove from the key art (tools/plate_clean.py); written by tools/analyze_plate.py, edit freely.",
+ "source": "assets/keyart/skyrim-house-snow/hero_gpt-image-2_20261216-083534_1_bigwindowA.png",
+ "items": [
+  {
+   "name": "hearth_fire_flames",
+   "kind": "fire",
+   "box": [
+    0.0656,
+    0.5569,
+    0.1734,
+    0.704
+   ],
+   "shape": "ellipse",
+   "what": "Low flames and glowing wood beneath the cooking pot.",
+   "behind": "logs in the fieldstone hearth"
+  },
+  {
+   "name": "alchemy_bowl_plume",
+   "kind": "steam",
+   "box": [
+    0.6044,
+    0.3672,
+    0.6476,
+    0.4128
+   ],
+   "shape": "ellipse",
+   "what": "steam rising from the Shallow bowl of glowing green liquid on the alchemy lab.",
+   "behind": "the alchemy equipment and dark back wall",
+   "protect": [
+    "alchemy_bowl"
+   ]
+  }
+ ]
+}
